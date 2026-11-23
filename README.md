@@ -1,1 +1,2 @@
 # APNemetris
+`rm -rf`
