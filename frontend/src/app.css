@@ -1,0 +1,171 @@
+/* Design-Tokens nach docs/DESIGN_GUIDELINE.md. Farben nur über diese Variablen verwenden. */
+:root {
+	--farbe-akzent: #f6a900;
+	--farbe-dunkel: #21282e;
+	--farbe-dunkelgrau: #42505c;
+	--farbe-mittelgrau: #6a7884;
+	--farbe-rahmen: #d6dce2;
+	--farbe-hintergrund: #e9e9ea;
+	--farbe-flaeche: #ffffff;
+	--farbe-flaeche-sekundaer: #f3f6fa;
+
+	/* Statusfarben tragen feste Bedeutung; nicht als beliebige Diagrammfarben nutzen. */
+	--status-information: #0063b0;
+	--status-warnung: #ffce0a;
+	--status-normal: #6daa2d;
+	--status-kritisch: #df0029;
+	--status-sonder: #662482;
+
+	--schrift: Inter, Verdana, Arial, sans-serif;
+	--text-seitentitel: 700 28px/1.2 var(--schrift);
+	--text-bereich: 600 22px/1.25 var(--schrift);
+	--text-panel: 600 18px/1.3 var(--schrift);
+	--text-standard: 400 15px/1.45 var(--schrift);
+	--text-tabelle: 400 14px/1.4 var(--schrift);
+	--text-hilfe: 400 13px/1.4 var(--schrift);
+
+	/* 4-px-Raster */
+	--abstand-1: 4px;
+	--abstand-2: 8px;
+	--abstand-3: 12px;
+	--abstand-4: 16px;
+	--abstand-5: 20px;
+	--abstand-6: 24px;
+	--abstand-8: 32px;
+	--abstand-10: 40px;
+	--abstand-12: 48px;
+	--abstand-16: 64px;
+
+	--radius-eingabe: 4px;
+	--radius-panel: 8px;
+	--radius-modal: 12px;
+	--radius-pille: 999px;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	background: var(--farbe-hintergrund);
+	color: var(--farbe-dunkel);
+	font: var(--text-standard);
+}
+
+h1 {
+	margin: 0;
+	font: var(--text-seitentitel);
+}
+
+h2 {
+	margin: 0;
+	font: var(--text-bereich);
+}
+
+h3 {
+	margin: 0;
+	font: var(--text-panel);
+}
+
+p {
+	margin: 0;
+}
+
+a {
+	color: inherit;
+}
+
+:focus-visible {
+	outline: 2px solid var(--status-information);
+	outline-offset: 2px;
+}
+
+.hilfetext {
+	color: var(--farbe-mittelgrau);
+	font: var(--text-hilfe);
+}
+
+/* Buttons */
+.knopf {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--abstand-2);
+	height: 32px;
+	padding: 0 var(--abstand-3);
+	border: 1px solid var(--farbe-rahmen);
+	border-radius: var(--radius-eingabe);
+	background: var(--farbe-flaeche);
+	color: var(--farbe-dunkel);
+	font: 600 14px/1 var(--schrift);
+	cursor: pointer;
+}
+
+.knopf:hover:not(:disabled) {
+	background: var(--farbe-flaeche-sekundaer);
+}
+
+.knopf-primaer {
+	border-color: var(--farbe-akzent);
+	background: var(--farbe-akzent);
+	/* Auf Orange immer dunkler Text, nie Weiß. */
+	color: var(--farbe-dunkel);
+}
+
+.knopf-primaer:hover:not(:disabled) {
+	background: #e09a00;
+}
+
+.knopf-gefahr {
+	border-color: var(--status-kritisch);
+	background: var(--status-kritisch);
+	color: #ffffff;
+}
+
+.knopf:disabled {
+	border-color: var(--farbe-rahmen);
+	background: var(--farbe-hintergrund);
+	color: var(--farbe-mittelgrau);
+	cursor: not-allowed;
+}
+
+/* Tabellen: kompakt, Zahlen rechtsbündig mit tabellarischen Ziffern */
+.tabelle {
+	width: 100%;
+	border-collapse: collapse;
+	font: var(--text-tabelle);
+}
+
+.tabelle th,
+.tabelle td {
+	padding: var(--abstand-2) var(--abstand-3);
+	border-bottom: 1px solid var(--farbe-rahmen);
+	text-align: left;
+	white-space: nowrap;
+}
+
+.tabelle th {
+	background: var(--farbe-flaeche-sekundaer);
+	color: var(--farbe-dunkelgrau);
+	font-weight: 600;
+}
+
+.tabelle tbody tr:last-child td {
+	border-bottom: none;
+}
+
+.tabelle tbody tr:hover {
+	background: var(--farbe-flaeche-sekundaer);
+}
+
+.tabelle .zahl {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.tabelle .mono {
+	font-family: ui-monospace, Consolas, monospace;
+	font-size: 13px;
+}
