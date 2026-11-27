@@ -4,7 +4,7 @@
 	import { Abfrage } from '#lib/abfrage.svelte.ts';
 	import { apiGet, apiPatch, fehlertext, type Schemas } from '#lib/api/client.ts';
 	import { analysefilter, filterZuruecksetzen } from '#lib/filter.svelte.ts';
-	import { ganzzahl, wertMitEinheit, zahl, zeitpunkt, zeitraum } from '#lib/format.ts';
+	import { ganzzahl, wertMitEinheit, zahl, zeitpunkt } from '#lib/format.ts';
 	import Befundtext from '#lib/komponenten/Befundtext.svelte';
 	import Hinweis from '#lib/komponenten/Hinweis.svelte';
 	import Panel from '#lib/komponenten/Panel.svelte';
@@ -50,10 +50,9 @@
 	/** Öffnet die passende Analyse mit dem Kontext des Alarms. */
 	function analyseOeffnen(a: Schemas['AlarmLesen']): void {
 		filterZuruecksetzen();
-		if (!a.fenster.startsWith('anfrage:')) {
-			analysefilter.batch = a.fenster;
-			analysefilter.basis = 'vorher';
-		}
+		analysefilter.von = a.beginn.slice(0, 10);
+		if (a.ende) analysefilter.bis = a.ende.slice(0, 10);
+		analysefilter.basis = a.fenster.startsWith('anfrage:') ? 'gesamt' : 'vorher';
 		const kennung = a.kontext_bezeichnung.split(' ').slice(-1)[0] ?? '';
 		if (a.kontext_typ === 'schraubstelle') {
 			analysefilter.schraubstelle = kennung;
@@ -104,12 +103,12 @@
 						<dd>{zeitpunkt(a.erkannt_am)}</dd>
 					</div>
 					<div>
-						<dt>Zeitraum / Beginn</dt>
-						<dd>{zeitraum(a.beginn, a.ende)}</dd>
+						<dt>Ersterkennung</dt>
+						<dd>{zeitpunkt(a.beginn)}</dd>
 					</div>
 					<div>
-						<dt>Datenwelle (Fenster)</dt>
-						<dd class="mono">{a.fenster}</dd>
+						<dt>Zuletzt aktualisiert</dt>
+						<dd>{a.ende ? zeitpunkt(a.ende) : '–'}</dd>
 					</div>
 					<div>
 						<dt>Kontext</dt>
@@ -178,8 +177,8 @@
 					{/if}
 					<button class="knopf" onclick={() => analyseOeffnen(a)}>Zugehörige Analyse öffnen</button>
 					<p class="hilfetext">
-						Öffnet die Analyse mit Datenwelle und Vergleichsbasis „Alles davor“, wie bei der
-						Erkennung.
+						Öffnet die Analyse mit dem Zeitraum der Ersterkennung und Vergleichsbasis „Alles davor“,
+						wie bei der Erkennung.
 					</p>
 				</div>
 			</Panel>

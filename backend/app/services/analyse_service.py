@@ -105,10 +105,6 @@ _SPERRE = threading.Lock()
 # id(Engine) → (Engine, Datenstand-Version, klassifizierte Zeilen)
 _CACHE: dict[int, tuple[object, str, list[Analysezeile]]] = {}
 
-HINWEIS_PROZESSWERTE = (
-    "Drehmoment- und Winkelstatistik nur je Schraubstelle: die Stellen haben "
-    "unterschiedliche Grenzwerte (Simpson-Paradox)."
-)
 HINWEIS_FENSTER_GLEICH_BASIS = (
     "Fenster und Vergleichsbasis sind identisch. Für Veränderungen eine Datenwelle oder "
     "einen Zeitraum wählen bzw. eine andere Vergleichsbasis einstellen."
@@ -303,8 +299,6 @@ class AnalyseService:
         fenster, vergleich, kontext = self._auswahl(f, basis)
         zf, zb = zaehlen(fenster), zaehlen(vergleich)
         hinweise = self._hinweise(f, basis, fenster)
-        if f.schraubstelle is None:
-            hinweise.append(HINWEIS_PROZESSWERTE)
         return KennzahlenAntwort(
             kontext=kontext,
             kennzahlen=[_anteilskennzahl(k, zf, zb, kontext.zeitraum) for k in Kennzahl],
@@ -478,8 +472,6 @@ class AnalyseService:
         )
         hinweise = self._hinweise(f, basis, fenster)
         hinweise.append("Zeitfenster ohne Produktion fehlen; sie gelten nicht als Ausfall.")
-        if not mit_prozesswerten:
-            hinweise.append(HINWEIS_PROZESSWERTE)
         return VerlaufAntwort(
             kontext=kontext,
             intervall=intervall,

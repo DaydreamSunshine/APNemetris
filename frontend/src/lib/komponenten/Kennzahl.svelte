@@ -11,9 +11,9 @@
 		/** Bereits formatierter Wert, z. B. aus `#lib/format`. */
 		wert: string;
 		einheit?: string;
-		zeitraum: string;
+		zeitraum?: string;
 		/** Formatierte Fallzahl mit Bezug, z. B. "1.258 Schraubfälle". */
-		fallzahl: string;
+		fallzahl?: string;
 		/** Vergleichswert mit Herkunft, z. B. "Referenz August: 97,87 %". */
 		referenz?: string;
 		/** Bewertung des Vergleichs mit der Referenz, immer mit Text. */
@@ -31,7 +31,9 @@
 	<div class="wert">
 		{wert}{#if einheit}<span class="einheit">{einheit}</span>{/if}
 	</div>
-	<div class="hilfetext">{fallzahl} · {zeitraum}</div>
+	{#if fallzahl || zeitraum}
+		<div class="hilfetext">{[fallzahl, zeitraum].filter(Boolean).join(' · ')}</div>
+	{/if}
 	{#if referenz}
 		<div class="hilfetext">{referenz}</div>
 	{/if}

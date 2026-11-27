@@ -10,7 +10,7 @@
 	export interface Hilfslinie {
 		wert: number;
 		text: string;
-		art: 'referenz' | 'grenze';
+		art: 'referenz' | 'grenze' | 'mittel';
 	}
 </script>
 
@@ -29,6 +29,10 @@
 		formatieren: (wert: number) => string;
 		/** Achse bei 0 beginnen (für Anteile). */
 		abNull?: boolean;
+		/** Achsenpolster in absoluten Einheiten (z. B. Prozentpunkten). */
+		polsterPp?: number;
+		/** Achsenbereich auf dieses Intervall begrenzen, z. B. [0, 100]. */
+		schranken?: [number, number];
 	}
 
 	let {
@@ -40,11 +44,13 @@
 		punkte,
 		linien = [],
 		formatieren,
-		abNull = false
+		abNull = false,
+		polsterPp,
+		schranken
 	}: Props = $props();
 
 	const hoehe = 260;
-	const rand = { oben: 12, rechts: 132, unten: 44, links: 64 };
+	const rand = { oben: 12, rechts: 150, unten: 44, links: 84 };
 	let breite = $state(720);
 	let aktiv = $state<number | null>(null);
 	let tabelle = $state(false);
@@ -64,8 +70,14 @@
 		let max = Math.max(...werte);
 		if (abNull) min = 0;
 		if (max === min) max = min + (min === 0 ? 1 : Math.abs(min) * 0.1);
-		const polster = (max - min) * 0.08;
-		return { min: abNull ? 0 : min - polster, max: max + polster };
+		const polster = polsterPp ?? (max - min) * 0.08;
+		let unten = abNull ? 0 : min - polster;
+		let oben = max + polster;
+		if (schranken) {
+			unten = Math.max(schranken[0], unten);
+			oben = Math.min(schranken[1], oben);
+		}
+		return { min: unten, max: oben };
 	});
 
 	function schritt(spanne: number): number {
@@ -120,6 +132,18 @@
 
 	const beschriftungsabstand = $derived(Math.max(1, Math.ceil(punkte.length / 10)));
 
+	// Beschriftungen der Hilfslinien so verschieben, dass sie sich nicht überlappen.
+	const linienPositionen = $derived.by(() => {
+		const positionen = linien.map((l) => ({ l, y: y(l.wert) })).sort((a, b) => a.y - b.y);
+		const mindestabstand = 14;
+		for (let i = 1; i < positionen.length; i++) {
+			if (positionen[i].y - positionen[i - 1].y < mindestabstand) {
+				positionen[i].y = positionen[i - 1].y + mindestabstand;
+			}
+		}
+		return positionen;
+	});
+
 	function zeigerBewegen(ereignis: PointerEvent): void {
 		const svg = ereignis.currentTarget as SVGRectElement;
 		const r = svg.getBoundingClientRect();
@@ -164,6 +188,9 @@
 		{#if linien.some((l) => l.art === 'grenze')}
 			<li><span class="schluessel grenze"></span>Technische Grenzwerte</li>
 		{/if}
+		{#if linien.some((l) => l.art === 'mittel')}
+			<li><span class="schluessel mittel"></span>Median</li>
+		{/if}
 	</ul>
 
 	{#if tabelle}
@@ -203,7 +230,7 @@
 				{/each}
 				<text
 					class="achsentitel"
-					transform="translate(14 {rand.oben + innenHoehe / 2}) rotate(-90)"
+					transform="translate(12 {rand.oben + innenHoehe / 2}) rotate(-90)"
 					text-anchor="middle"
 				>
 					{achse}
@@ -245,8 +272,10 @@
 						y1={y(l.wert)}
 						y2={y(l.wert)}
 					/>
-					<text class="linientext" x={rand.links + innenBreite + 6} y={y(l.wert)} dy="0.32em">
-						{l.text}
+				{/each}
+				{#each linienPositionen as p (p.l.text + p.l.wert)}
+					<text class="linientext" x={rand.links + innenBreite + 6} y={p.y} dy="0.32em">
+						{p.l.text}
 					</text>
 				{/each}
 
@@ -377,6 +406,10 @@
 		border-top: 2px dotted var(--farbe-dunkel);
 	}
 
+	.schluessel.mittel {
+		border-top: 2px dashed var(--farbe-akzent);
+	}
+
 	.flaeche {
 		position: relative;
 		width: 100%;
@@ -442,6 +475,12 @@
 		stroke: var(--farbe-dunkel);
 		stroke-width: 1.5;
 		stroke-dasharray: 2 3;
+	}
+
+	.mittel {
+		stroke: var(--farbe-akzent);
+		stroke-width: 1.5;
+		stroke-dasharray: 6 4;
 	}
 
 	.fadenkreuz {

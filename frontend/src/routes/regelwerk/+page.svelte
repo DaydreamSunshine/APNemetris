@@ -46,7 +46,7 @@
 		<Panel titel="Klassifikation je Erstversuch (Prüfreihenfolge)">
 			<table class="tabelle">
 				<thead>
-					<tr><th>Modus</th><th>Klasse</th><th>Bewertung</th><th>Regel</th></tr>
+					<tr><th>Fehlercode</th><th>Klasse</th><th>Bewertung</th><th>Regel</th></tr>
 				</thead>
 				<tbody>
 					{#each r.klassen as k (k.klasse)}

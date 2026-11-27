@@ -58,6 +58,7 @@ Web-App zum Qualitäts- und Prozessmonitoring von Drehmomentverschraubungen (Vor
 - SQLAlchemy-2.0-Stil: `Mapped[...]`, `mapped_column()`, `select()`; keine Legacy-`Query`-API.
 - Pydantic-Schemas getrennt von ORM-Modellen; jeder Endpunkt mit `response_model`.
 - Schemaänderungen nur per Alembic-Migration, nie die Datenbank manuell ändern.
+- Lokale `database.db` muss dem Alembic-Head entsprechen: vor Start, Test oder Debuggen `alembic current` prüfen und mit `alembic upgrade head` angleichen (nach Modell-/Schemaänderungen oder `git pull` zuerst migrieren). Ein veralteter Stand äußert sich als Laufzeitfehler wie `no such column: <tabelle>.<spalte>`.
 - Kennzahlen liefern immer Wert, Fallzahl, Zeitraum und Referenzwert mit.
 - Neue Pakete in `backend/requirements.txt` eintragen.
 
@@ -90,6 +91,7 @@ Web-App zum Qualitäts- und Prozessmonitoring von Drehmomentverschraubungen (Vor
 - Frontend Lint / Format: `npm run lint` / `npm run format`
 - Migration erstellen: `alembic revision --autogenerate -m "<beschreibung>"`
 - Migration anwenden: `alembic upgrade head`
+- Migrationsstand prüfen: `alembic current` (Soll-Stand: `alembic heads`)
 - API-Typen erzeugen: `npx openapi-typescript http://localhost:8000/openapi.json -o <pfad>` (Pfad: _offen_)
 - Backend / Frontend starten: _offen_
 - Vor Abschluss einer Aufgabe Lint und Format für alle geänderten Teile ausführen.

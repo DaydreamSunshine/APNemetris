@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { Abfrage } from '#lib/abfrage.svelte.ts';
 	import { apiGet, apiPost, fehlertext, type Schemas } from '#lib/api/client.ts';
-	import { ganzzahl, wertMitEinheit, zeitpunkt, zeitraum } from '#lib/format.ts';
+	import { ganzzahl, wertMitEinheit, zeitpunkt } from '#lib/format.ts';
 	import Hinweis from '#lib/komponenten/Hinweis.svelte';
 	import Panel from '#lib/komponenten/Panel.svelte';
 	import Seitenkopf from '#lib/komponenten/Seitenkopf.svelte';
@@ -22,7 +22,6 @@
 	const abfrage = new Abfrage<Schemas['AlarmLesen'][]>();
 	let schweregrad = $state<Schweregrad | ''>('');
 	let status = $state<Status | ''>('');
-	let fenster = $state('');
 	let auswertung = $state<'bereit' | 'laeuft'>('bereit');
 	let rueckmeldung = $state<string | null>(null);
 	let auswertungsfehler = $state<string | null>(null);
@@ -30,21 +29,12 @@
 	function laden(): void {
 		const query = {
 			schweregrad: schweregrad || undefined,
-			status: status || undefined,
-			fenster: fenster || undefined
+			status: status || undefined
 		};
 		void abfrage.laden(() => apiGet('/api/alarme', { query }));
 	}
 
 	$effect(laden);
-
-	// Fensterliste aus den Alarmen selbst (ohne Filter wäre sie unvollständig, daher gemerkt).
-	let bekannteFenster = $state<string[]>([]);
-	$effect(() => {
-		const neu = (abfrage.daten ?? []).map((a) => a.fenster);
-		const alle = [...new Set([...bekannteFenster, ...neu])].sort();
-		if (alle.length !== bekannteFenster.length) bekannteFenster = alle;
-	});
 
 	async function auswerten(): Promise<void> {
 		auswertung = 'laeuft';
@@ -52,7 +42,7 @@
 		auswertungsfehler = null;
 		try {
 			const e = await apiPost('/api/alarme/auswerten');
-			rueckmeldung = `Regelwerk ${e.regelwerk_version}: ${ganzzahl(e.neu)} neu, ${ganzzahl(e.aktualisiert)} aktualisiert, ${ganzzahl(e.unveraendert)} unverändert (${e.fenster.length} Datenwellen).`;
+			rueckmeldung = `Regelwerk ${e.regelwerk_version}: ${ganzzahl(e.neu)} neu, ${ganzzahl(e.aktualisiert)} aktualisiert, ${ganzzahl(e.unveraendert)} unverändert (${e.fenster.length} Zeiträume).`;
 			laden();
 		} catch (f) {
 			auswertungsfehler = fehlertext(f);
@@ -61,12 +51,17 @@
 		}
 	}
 
-	const filterAktiv = $derived(schweregrad !== '' || status !== '' || fenster !== '');
+	const filterAktiv = $derived(schweregrad !== '' || status !== '');
+	// Alarme zeigen nur Kritisch und Warnung; Informationen stehen im eigenen Abschnitt.
+	const alarme = $derived((abfrage.daten ?? []).filter((a) => a.schweregrad !== 'Information'));
+	const informationen = $derived(
+		(abfrage.daten ?? []).filter((a) => a.schweregrad === 'Information')
+	);
 </script>
 
 <Seitenkopf
 	titel="Alarmübersicht"
-	beschreibung="Welche persistenten Alarme liegen vor? Gebündelt je Regel, Kontext und Datenwelle."
+	beschreibung="Welche persistenten Alarme liegen vor? Kritisch und Warnung hier, Informationen getrennt."
 >
 	{#snippet aktionen()}
 		<button class="knopf knopf-primaer" onclick={auswerten} disabled={auswertung === 'laeuft'}>
@@ -85,7 +80,9 @@
 		<span>Schweregrad</span>
 		<select bind:value={schweregrad}>
 			<option value="">Alle</option>
-			{#each schweregrade as g (g)}<option value={g}>{g}</option>{/each}
+			{#each schweregrade.filter((g) => g !== 'Information') as g (g)}
+				<option value={g}>{g}</option>
+			{/each}
 		</select>
 	</label>
 	<label>
@@ -97,20 +94,12 @@
 			{/each}
 		</select>
 	</label>
-	<label>
-		<span>Datenwelle</span>
-		<select bind:value={fenster}>
-			<option value="">Alle</option>
-			{#each bekannteFenster as f (f)}<option value={f}>{f}</option>{/each}
-		</select>
-	</label>
 	<button
 		class="knopf"
 		disabled={!filterAktiv}
 		onclick={() => {
 			schweregrad = '';
 			status = '';
-			fenster = '';
 		}}
 	>
 		Filter zurücksetzen
@@ -121,9 +110,9 @@
 	<Zustand
 		laedt={abfrage.laedt}
 		fehler={abfrage.fehler}
-		leer={!abfrage.daten || abfrage.daten.length === 0}
+		leer={alarme.length === 0}
 		leerTitel={filterAktiv ? 'Keine Alarme für diese Filter' : 'Noch keine Alarme'}
-		leerText="Alarme entstehen beim Import einer Datenwelle oder über „Alarme neu auswerten“."
+		leerText="Alarme entstehen beim Import eines Zeitraums oder über „Alarme neu auswerten“."
 		erneut={abfrage.erneut}
 	>
 		<div class="scroll">
@@ -134,7 +123,8 @@
 						<th>Titel</th>
 						<th>Status</th>
 						<th>Erkannt am</th>
-						<th>Datenwelle / Zeitraum</th>
+						<th>Ersterkennung</th>
+						<th>Zuletzt aktualisiert</th>
 						<th>Kontext</th>
 						<th>Kennzahl</th>
 						<th class="zahl">Aktuell</th>
@@ -143,7 +133,7 @@
 					</tr>
 				</thead>
 				<tbody>
-					{#each abfrage.daten ?? [] as a (a.id)}
+					{#each alarme as a (a.id)}
 						<tr
 							class="waehlbar"
 							onclick={() => goto(resolve('/alarme/[id]', { id: String(a.id) }))}
@@ -155,10 +145,8 @@
 							</td>
 							<td>{alarmstatusText[a.status]}</td>
 							<td>{zeitpunkt(a.erkannt_am)}</td>
-							<td>
-								<span class="mono">{a.fenster}</span><br />
-								<span class="hilfetext">{zeitraum(a.beginn, a.ende)}</span>
-							</td>
+							<td>{zeitpunkt(a.beginn)}</td>
+							<td>{a.ende ? zeitpunkt(a.ende) : '–'}</td>
 							<td>{kontextTypText[a.kontext_typ] ?? a.kontext_typ}</td>
 							<td class="mono">{a.kennzahl}</td>
 							<td class="zahl">{wertMitEinheit(a.aktueller_wert, a.einheit)}</td>
@@ -170,10 +158,33 @@
 			</table>
 		</div>
 		<p class="hilfetext fuss">
-			{ganzzahl(abfrage.daten?.length ?? 0)} Alarme · sortiert nach Schweregrad, dann neueste Welle zuerst.
+			{ganzzahl(alarme.length)} Alarme · sortiert nach Schweregrad, dann neueste Ersterkennung zuerst.
 		</p>
 	</Zustand>
 </Panel>
+
+{#if informationen.length > 0}
+	<Panel titel="Informationen">
+		<ul class="alarmliste">
+			{#each informationen as a (a.id)}
+				<li>
+					<StatusPill stufe={schweregradStufe[a.schweregrad]} text={a.schweregrad} />
+					<a href={resolve('/alarme/[id]', { id: String(a.id) })}>{a.titel}</a>
+					<span class="hilfetext">
+						{wertMitEinheit(a.aktueller_wert, a.einheit)} · Ref. {wertMitEinheit(
+							a.referenzwert,
+							a.einheit
+						)} · n = {ganzzahl(a.fallzahl)} · erkannt {zeitpunkt(a.erkannt_am)}
+					</span>
+				</li>
+			{/each}
+		</ul>
+		<p class="hilfetext fuss">
+			{ganzzahl(informationen.length)} Informationen. Alarme im oberen Abschnitt zeigen nur Kritisch und
+			Warnung.
+		</p>
+	</Panel>
+{/if}
 
 <style>
 	.filterleiste {
@@ -216,6 +227,25 @@
 
 	tr.waehlbar {
 		cursor: pointer;
+	}
+
+	.alarmliste {
+		display: grid;
+		gap: var(--abstand-3);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.alarmliste li {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		gap: var(--abstand-1) var(--abstand-2);
+		align-items: center;
+	}
+
+	.alarmliste .hilfetext {
+		grid-column: 2;
 	}
 
 	.fuss {

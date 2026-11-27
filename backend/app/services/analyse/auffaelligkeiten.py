@@ -137,13 +137,39 @@ def _zeitraum_text(zeilen: Sequence[Analysezeile]) -> str:
     return f"{t.datum(von)}–{t.datum(bis)}"
 
 
+def _kontext_phrase(dimension: Dimension, kennung: str) -> str:
+    """Präpositionalphrase zum Kontext für vollständige Sätze."""
+    if dimension is Dimension.GESAMT:
+        return "im Gesamtbestand"
+    if dimension is Dimension.SCHRAUBSTELLE:
+        return f"an der Schraubstelle {kennung}"
+    if dimension is Dimension.PROZESSGRUPPE:
+        return f"in der Prozessgruppe Station {kennung}"
+    if dimension is Dimension.PRODUKTVARIANTE:
+        return f"bei der Variante {kennung}"
+    return f"beim Werkstückträger {kennung}"
+
+
 def _vergleichstext(bezeichnung: str, v: Anteilsvergleich, fenstertext: str, basistext: str) -> str:
     return (
-        f"{bezeichnung} {fenstertext}: {t.prozent(v.wert)} ({t.ganzzahl(v.zaehler)} von "
-        f"{t.ganzzahl(v.fallzahl)} Erstversuchen); {basistext}: {t.prozent(v.referenzwert)} "
+        f"Die {bezeichnung} liegt {fenstertext} bei {t.prozent(v.wert)} "
+        f"({t.ganzzahl(v.zaehler)} von {t.ganzzahl(v.fallzahl)} Erstversuchen). "
+        f"Zum Vergleich – {basistext}: {t.prozent(v.referenzwert)} "
         f"({t.ganzzahl(v.referenz_zaehler)} von {t.ganzzahl(v.referenz_fallzahl)}). "
-        f"Δ {t.prozentpunkte(v.differenz)}, z = {t.zahl(v.z_wert)}, p = {t.zahl(v.p_wert, 4)}."
+        f"Die Differenz beträgt {t.prozentpunkte(v.differenz)}."
     )
+
+
+def _fehlerzeilen(zeilen: Sequence[Analysezeile], kennzahl: Kennzahl) -> list[Analysezeile]:
+    """Zeilen, die den Alarm auslösen (Zähler der Kennzahl), für die Zeitangabe."""
+    merkmal = {
+        Kennzahl.NOK_RATE: "ist_nok",
+        Kennzahl.NACHARBEITSQUOTE: "ist_nacharbeit",
+        Kennzahl.UEBERLAUFQUOTE: "ist_ueberlauf",
+    }.get(kennzahl)
+    if merkmal is None:
+        return []
+    return [z for z in zeilen if getattr(z.merkmale, merkmal)]
 
 
 def _anteil_treffer(
@@ -158,7 +184,8 @@ def _anteil_treffer(
     beobachtung: str,
     interpretation: str,
 ) -> Treffer:
-    von, bis = zeitraum(zeilen)
+    betroffene_zeilen = _fehlerzeilen(zeilen, kennzahl)
+    von, bis = zeitraum(betroffene_zeilen or zeilen)
     assert von is not None and bis is not None
     if dimension is Dimension.SCHRAUBSTELLE:
         station = _station(zeilen)
@@ -241,8 +268,8 @@ def regel_referenz(fenster: Analysefenster) -> list[Treffer]:
                 beobachtung = _vergleichstext("NOK-Rate", v_nok, fenstertext, basistext)
                 if _relevant(v_na, dimension) and v_na.veraenderung is v_nok.veraenderung:
                     beobachtung += (
-                        f" Nacharbeitsquote gleichgerichtet: {t.prozent(v_na.wert)} gegenüber "
-                        f"{t.prozent(v_na.referenzwert)}."
+                        f" Die Nacharbeitsquote zeigt in dieselbe Richtung: {t.prozent(v_na.wert)} "
+                        f"gegenüber {t.prozent(v_na.referenzwert)}."
                     )
                 treffer.append(
                     _anteil_treffer(
@@ -321,7 +348,7 @@ def _gruppe_gegen_rest(
             beobachtung = _vergleichstext(
                 bezeichnung,
                 v,
-                f"{kontext_bezeichnung(dimension, kennung)} im Fenster {fenster.bezeichnung}",
+                f"{_kontext_phrase(dimension, kennung)} im Fenster {fenster.bezeichnung}",
                 "alle übrigen Gruppen desselben Fensters",
             )
             treffer.append(
@@ -406,11 +433,11 @@ def regel_schwelle(fenster: Analysefenster) -> list[Treffer]:
                 beginn=von,
                 ende=bis,
                 beobachtung=(
-                    f"{t.ganzzahl(len(faelle))} von {t.ganzzahl(len(zeilen))} Erstversuchen im "
-                    f"Fenster {fenster.bezeichnung} mit Winkel außerhalb der gelieferten Grenzen "
-                    f"({grenztext}) bei SPS-Status I (OK); Abstand zur Grenze Median "
-                    f"{t.zahl(statistik.quantil(abstaende, 0.5))}°, maximal "
-                    f"{t.zahl(abstaende[-1])}°. Zeitraum {t.datum(von)}–{t.datum(bis)}."
+                    f"Im Fenster {fenster.bezeichnung} hatten {t.ganzzahl(len(faelle))} von "
+                    f"{t.ganzzahl(len(zeilen))} Erstversuchen einen Winkel außerhalb der "
+                    f"gelieferten Grenzen ({grenztext}) bei SPS-Status I (OK). "
+                    f"Abstand zur Grenze: Median {t.zahl(statistik.quantil(abstaende, 0.5))}°, "
+                    f"maximal {t.zahl(abstaende[-1])}°. Zeitraum {t.datum(von)}–{t.datum(bis)}."
                 ),
                 interpretation=(
                     "Die Anlage bewertet diese Verschraubungen als OK, obwohl der Winkel die "
@@ -456,7 +483,8 @@ def regel_trend(fenster: Analysefenster) -> list[Treffer]:
                 f"{t.prozent(z.anteil(Kennzahl.NOK_RATE))} (n = {t.ganzzahl(z.fallzahl)})"
                 for beginn, z in zip(wochen, zaehlungen, strict=True)
             )
-            von, bis = zeitraum(zeilen)
+            nok_zeilen = [z for z in zeilen if z.merkmale.ist_nok]
+            von, bis = zeitraum(nok_zeilen or zeilen)
             assert von is not None and bis is not None
             treffer.append(
                 Treffer(
@@ -479,10 +507,9 @@ def regel_trend(fenster: Analysefenster) -> list[Treffer]:
                     ende=bis,
                     beobachtung=(
                         f"NOK-Rate je Kalenderwoche im Fenster {fenster.bezeichnung}: {verlauf}. "
-                        f"Gewichtete Steigung {t.prozentpunkte(ergebnis.steigung)} je Woche, "
-                        f"z (Cochran-Armitage) = {t.zahl(ergebnis.z)}, "
-                        f"p = {t.zahl(ergebnis.p_wert, 4)}. Aktueller Wert = letzte Woche, "
-                        "Referenzwert = erste Woche."
+                        f"Die Veränderung beträgt im Mittel "
+                        f"{t.prozentpunkte(ergebnis.steigung)} je Woche. "
+                        "Aktueller Wert = letzte Woche, Referenzwert = erste Woche."
                     ),
                     interpretation=(
                         "Die NOK-Rate verändert sich systematisch über die Zeit. Mögliche "
@@ -573,7 +600,8 @@ def regel_cluster(fenster: Analysefenster) -> list[Treffer]:
     schwelle = PARAMETER.cluster_min_nok_je_produkt
     faktor = analyse.beobachtet_ab_schwelle / analyse.erwartet_ab_schwelle
     produkte = ", ".join(f"{k} ({a} NOK)" for k, a in analyse.auffaelligste)
-    von, bis = zeitraum(fenster.zeilen)
+    nok_zeilen = [z for z in fenster.zeilen if z.merkmale.ist_nok]
+    von, bis = zeitraum(nok_zeilen or fenster.zeilen)
     assert von is not None and bis is not None
     return [
         Treffer(
@@ -595,13 +623,12 @@ def regel_cluster(fenster: Analysefenster) -> list[Treffer]:
             beginn=von,
             ende=bis,
             beobachtung=(
-                f"Im Fenster {fenster.bezeichnung} haben "
+                f"Im Fenster {fenster.bezeichnung} wiesen "
                 f"{t.ganzzahl(analyse.beobachtet_ab_schwelle)} von "
-                f"{t.ganzzahl(analyse.produkte)} Produkten ≥ {schwelle} NOK; bei "
-                f"unabhängigen Fehlern (Stellen-Raten des Fensters) wären "
-                f"{t.zahl(analyse.erwartet_ab_schwelle, 1)} zu erwarten (Faktor "
-                f"{t.zahl(faktor, 1)}, z = {t.zahl(test.z)}). Dispersionsverhältnis "
-                f"{t.zahl(analyse.beobachtete_varianz / analyse.erwartete_varianz)}. "
+                f"{t.ganzzahl(analyse.produkte)} Produkten mindestens {schwelle} NOK auf. "
+                f"Bei unabhängigen Fehlern (Stellen-Raten des Fensters) wären "
+                f"{t.zahl(analyse.erwartet_ab_schwelle, 1)} zu erwarten, also etwa das "
+                f"{t.zahl(faktor, 1)}-Fache. "
                 f"Auffälligste Produkte: {produkte or '–'}."
             ),
             interpretation=(
@@ -682,13 +709,13 @@ def regel_drift(fenster: Analysefenster) -> list[Treffer]:
                     beginn=von,
                     ende=bis,
                     beobachtung=(
-                        f"Median {name} im Fenster {fenster.bezeichnung}: "
+                        f"Der Median des {name}s liegt im Fenster {fenster.bezeichnung} bei "
                         f"{t.zahl(median_f)} {einheit} (n = {t.ganzzahl(len(werte_f))}) gegenüber "
                         f"{t.zahl(median_b)} {einheit} in der Vergleichsbasis "
-                        f"({fenster.basis_beschreibung}, n = {t.ganzzahl(len(werte_b))}); "
-                        f"Verschiebung {t.zahl(differenz)} {einheit} = "
+                        f"({fenster.basis_beschreibung}, n = {t.ganzzahl(len(werte_b))}). "
+                        f"Die Verschiebung beträgt {t.zahl(differenz)} {einheit}, das sind "
                         f"{t.prozent(abs(differenz) / breite, 1)} der Toleranzbreite ({grenzen}). "
-                        f"Mann-Whitney z = {t.zahl(test.z)}. Überlaufcodes ausgeschlossen."
+                        "Überlaufcodes ausgeschlossen."
                     ),
                     interpretation=(
                         "Der Prozesswert hat sich verschoben, liegt aber im Median weiter "
@@ -806,12 +833,17 @@ def _zusammenfassen(stellen: list[Treffer], gruppe: Treffer | None) -> Treffer:
     )
     einzel = "\n".join(f"• {s.kontext_kennung}: {s.beobachtung}" for s in stellen)
     gesamt = f"• Prozessgruppe: {gruppe.beobachtung}\n" if gruppe else ""
+    kandidaten = [*stellen, *([gruppe] if gruppe else [])]
+    beginn = min((s.beginn for s in kandidaten), default=vertreter.beginn)
+    ende = max((s.ende for s in kandidaten), default=vertreter.ende)
     return replace(
         vertreter,
         schweregrad=schweregrad,
         kontext_typ=Dimension.PROZESSGRUPPE,
         kontext_kennung=station,
         station=station,
+        beginn=beginn,
+        ende=ende,
         betroffene=tuple(s.kontext_kennung for s in stellen),
         beobachtung=(
             f"Gleichgerichtete Treffer an {len(stellen)} Schraubstellen der Station {station}, "

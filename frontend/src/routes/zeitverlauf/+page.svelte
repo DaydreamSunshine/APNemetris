@@ -44,17 +44,41 @@
 		}))
 	);
 
-	const kennzahlLinien = $derived<Hilfslinie[]>(
-		d && d.referenz[kennzahl] !== null
+	function median(werte: number[]): number | null {
+		if (werte.length === 0) return null;
+		const sortiert = [...werte].sort((a, b) => a - b);
+		const mitte = Math.floor(sortiert.length / 2);
+		return sortiert.length % 2 ? sortiert[mitte] : (sortiert[mitte - 1] + sortiert[mitte]) / 2;
+	}
+
+	const kennzahlMedian = $derived<number | null>(
+		median(
+			(d?.punkte ?? [])
+				.map((p) => (p[kennzahl] === null ? null : (p[kennzahl] as number) * 100))
+				.filter((w): w is number => w !== null)
+		)
+	);
+
+	const kennzahlLinien = $derived<Hilfslinie[]>([
+		...(d && d.referenz[kennzahl] !== null
 			? [
 					{
 						wert: (d.referenz[kennzahl] as number) * 100,
 						text: `Referenz ${prozent(d.referenz[kennzahl])}`,
-						art: 'referenz'
+						art: 'referenz' as const
 					}
 				]
-			: []
-	);
+			: []),
+		...(kennzahlMedian !== null
+			? [
+					{
+						wert: kennzahlMedian,
+						text: `Median ${dezimal(kennzahlMedian, 2)} %`,
+						art: 'mittel' as const
+					}
+				]
+			: [])
+	]);
 
 	// Grenzwerte der am häufigsten gelieferten Konfiguration; weitere Versionen in der Tabelle.
 	const hauptkonfiguration = $derived(
@@ -147,7 +171,9 @@
 				punkte={kennzahlPunkte}
 				linien={kennzahlLinien}
 				formatieren={(w: number) => `${dezimal(w, 2)} %`}
-				abNull
+				abNull={kennzahl !== 'fttq'}
+				schranken={kennzahl === 'fttq' ? [0, 100] : undefined}
+				polsterPp={kennzahl === 'fttq' ? 5 : undefined}
 			/>
 		</Panel>
 

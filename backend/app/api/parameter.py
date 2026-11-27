@@ -36,7 +36,9 @@ BasisParameter = Annotated[
     Query(
         description=(
             "Vergleichsbasis des Referenzwerts: gesamt (Standard), rest (Komplement des "
-            "Fensters), vorher (alle Daten davor), historisch (August-Lieferung)"
+            "Fensters), vorher (alle Daten davor), historisch (August-Lieferung) sowie die "
+            "jeweils beste oder schlechteste Woche des gesamten Bestands nach NOK-Rate oder "
+            "FTTQ (beste_nok, schlechteste_nok, beste_fttq, schlechteste_fttq)"
         )
     ),
 ]

@@ -4,7 +4,7 @@
 	import StatusPill from '#lib/komponenten/StatusPill.svelte';
 	import { bewertungStufe, bewertungText } from '#lib/status.ts';
 
-	/** Verteilung der Qualitätsklassen (Fehlermodi M0–M7) je Erstversuch. */
+	/** Verteilung der Qualitätsklassen (Fehler A-00…A-09) je Erstversuch. */
 	interface Props {
 		modi: Schemas['Modusanteil'][];
 		mitReferenz?: boolean;
@@ -21,7 +21,7 @@
 <table class="tabelle">
 	<thead>
 		<tr>
-			<th>Modus</th>
+			<th>Fehlercode</th>
 			<th>Klasse</th>
 			<th>Bewertung</th>
 			<th class="zahl">Anzahl</th>
@@ -53,7 +53,7 @@
 </table>
 <p class="hilfetext fuss">
 	Klassifikation je Erstversuch nach fester Prüfreihenfolge; Regel per Tooltip. Balken relativ zum
-	größten Fehlermodus.
+	größten Fehler.
 </p>
 
 <style>

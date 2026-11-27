@@ -10,7 +10,6 @@
 		prozent,
 		prozentpunkte,
 		wertMitEinheit,
-		zahl,
 		zeitpunkt,
 		zeitraum
 	} from '#lib/format.ts';
@@ -42,9 +41,7 @@
 	const gleicheBasis = $derived(
 		kennzahlen.daten
 			? kennzahlen.daten.kontext.basis === 'gesamt' &&
-					Object.keys(kennzahlen.daten.kontext.filter).every(
-						(k) => !['batch', 'von', 'bis'].includes(k)
-					)
+					Object.keys(kennzahlen.daten.kontext.filter).every((k) => !['von', 'bis'].includes(k))
 			: true
 	);
 
@@ -95,19 +92,13 @@
 					bezeichnung={k.bezeichnung}
 					wert={k.wert === null ? '–' : dezimal(k.wert * 100)}
 					einheit="%"
-					zeitraum={zeitraum(k.zeitraum.von, k.zeitraum.bis)}
-					fallzahl="{ganzzahl(k.zaehler)} von {ganzzahl(k.fallzahl)} Schraubfällen"
-					referenz="Referenz: {prozent(k.referenzwert)} · Δ {prozentpunkte(k.differenz)} · z {zahl(
-						k.z_wert
-					)}"
+					referenz="Referenz: {prozent(k.referenzwert)} · Δ {prozentpunkte(k.differenz)}"
 					status={status(k)}
 				/>
 			{/each}
 			<Kennzahl
 				bezeichnung="Endergebnis NOK"
 				wert={ganzzahl(d.endergebnis_nok)}
-				zeitraum={zeitraum(d.kontext.zeitraum.von, d.kontext.zeitraum.bis)}
-				fallzahl="{ganzzahl(d.kontext.fallzahl)} Schraubfälle"
 				referenz="Status 00 mit SPS N (Nacharbeit erfolglos)"
 			/>
 		</div>
@@ -160,7 +151,7 @@
 			fehler={alarme.fehler}
 			leer={!alarme.daten || alarme.daten.length === 0}
 			leerTitel="Keine offenen Alarme"
-			leerText="Alarme entstehen beim Import neuer Datenwellen."
+			leerText="Alarme entstehen beim Import neuer Daten."
 			erneut={alarme.erneut}
 		>
 			<ul class="alarmliste">
@@ -172,7 +163,7 @@
 							{wertMitEinheit(a.aktueller_wert, a.einheit)} · Ref. {wertMitEinheit(
 								a.referenzwert,
 								a.einheit
-							)} · n = {ganzzahl(a.fallzahl)} · {a.fenster} · erkannt {zeitpunkt(a.erkannt_am)}
+							)} · n = {ganzzahl(a.fallzahl)} · erkannt {zeitpunkt(a.erkannt_am)}
 						</span>
 					</li>
 				{/each}
@@ -181,7 +172,7 @@
 	</Panel>
 </div>
 
-<Panel titel="Fehlermodi (gut/schlecht je Verschraubung)">
+<Panel titel="Fehler (gut/schlecht je Verschraubung)">
 	<Zustand
 		laedt={kennzahlen.laedt}
 		fehler={kennzahlen.fehler}
