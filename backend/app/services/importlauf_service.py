@@ -17,6 +17,8 @@ from app.models.importlauf import Importlauf
 from app.repositories.importlauf_repository import ImportlaufRepository
 from app.schemas.alarm import AlarmauswertungErgebnis
 from app.services.alarm_service import AlarmService
+from app.services.fehler import UngueltigeDatei
+from app.services.schraubdaten_csv import upload_pruefen
 from app.services.schraubdaten_import_service import SchraubdatenImportService
 
 # Lieferungen kommen als CSV mit einer Kopfzeile.
@@ -40,6 +42,21 @@ class ImportlaufService:
     def auflisten(self) -> Sequence[Importlauf]:
         return self._repository.alle()
 
+    def datei_hochladen(self, dateiname: str, inhalt: bytes) -> str:
+        """Validiert eine hochgeladene CSV und legt sie im Eingangsverzeichnis ab.
+
+        Die Prüfung beschränkt sich auf das Dateiformat (Endung, UTF-8-BOM,
+        Spaltenanzahl); die fachliche Prüfung der Zeilen bleibt dem Import überlassen.
+        Liefert den Namen, unter dem die Datei abgelegt wurde.
+        """
+        beanstandungen = upload_pruefen(dateiname, inhalt)
+        if beanstandungen:
+            raise UngueltigeDatei("; ".join(beanstandungen))
+        self._eingang_verzeichnis.mkdir(parents=True, exist_ok=True)
+        ziel = _freier_dateiname(self._eingang_verzeichnis, Path(dateiname).name)
+        ziel.write_bytes(inhalt)
+        return ziel.name
+
     def eingang_verarbeiten(self) -> EingangDurchlauf:
         """Übernimmt jede Datei im Eingangsverzeichnis, deren Inhalt noch unbekannt ist.
 
@@ -61,3 +78,16 @@ class ImportlaufService:
         return EingangDurchlauf(
             neu=neu, anzahl_bereits_bekannt=anzahl_bereits_bekannt, alarme=alarme
         )
+
+
+def _freier_dateiname(verzeichnis: Path, dateiname: str) -> Path:
+    """Liefert einen freien Dateinamen; vorhandene Dateien werden nicht überschrieben."""
+    ziel = verzeichnis / dateiname
+    if not ziel.exists():
+        return ziel
+    stamm, endung = ziel.stem, ziel.suffix
+    zaehler = 1
+    while ziel.exists():
+        ziel = verzeichnis / f"{stamm}_{zaehler}{endung}"
+        zaehler += 1
+    return ziel

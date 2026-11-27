@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { Abfrage } from '#lib/abfrage.svelte.ts';
-	import { apiGet, apiPost, fehlertext, type Schemas } from '#lib/api/client.ts';
+	import { apiGet, apiPost, apiUpload, fehlertext, type Schemas } from '#lib/api/client.ts';
 	import { auswahlLaden } from '#lib/auswahl.svelte.ts';
 	import { datum, ganzzahl, zahl, zeitpunkt } from '#lib/format.ts';
 	import Hinweis from '#lib/komponenten/Hinweis.svelte';
@@ -23,24 +23,70 @@
 	};
 
 	const abfrage = new Abfrage<Schemas['DatenstandAntwort']>();
+	let datei = $state<File | null>(null);
+	let dateiEingabe = $state<HTMLInputElement | null>(null);
+	let zieht = $state(false);
 	let verarbeitet = $state(false);
 	let fehler = $state<string | null>(null);
+	let warnung = $state<string | null>(null);
 	let rueckmeldung = $state<string | null>(null);
 
 	function laden(): void {
 		void abfrage.laden(() => apiGet('/api/datenstand'));
 	}
 
-	async function eingangVerarbeiten(): Promise<void> {
+	function dateiWaehlen(auswahl: FileList | null): void {
+		fehler = null;
+		warnung = null;
+		rueckmeldung = null;
+		datei = auswahl && auswahl.length > 0 ? auswahl[0] : null;
+	}
+
+	function dateiEntfernen(): void {
+		dateiWaehlen(null);
+		if (dateiEingabe) dateiEingabe.value = '';
+	}
+
+	function ueberAblage(ereignis: DragEvent): void {
+		ereignis.preventDefault();
+		zieht = true;
+	}
+
+	function verlaesstAblage(): void {
+		zieht = false;
+	}
+
+	function ablegen(ereignis: DragEvent): void {
+		ereignis.preventDefault();
+		zieht = false;
+		dateiWaehlen(ereignis.dataTransfer?.files ?? null);
+	}
+
+	async function hochladenUndVerarbeiten(): Promise<void> {
+		if (!datei) return;
 		verarbeitet = true;
 		fehler = null;
+		warnung = null;
 		rueckmeldung = null;
 		try {
+			const formulardaten = new FormData();
+			formulardaten.append('datei', datei);
+			const hochgeladen = await apiUpload('/api/importlaeufe/hochladen', formulardaten);
 			const e = await apiPost('/api/importlaeufe/eingang-verarbeiten');
 			const alarme = e.alarme
 				? ` Alarme: ${ganzzahl(e.alarme.neu)} neu, ${ganzzahl(e.alarme.aktualisiert)} aktualisiert.`
 				: '';
-			rueckmeldung = `${ganzzahl(e.neu.length)} neue Datei(en) übernommen, ${ganzzahl(e.anzahl_bereits_bekannt)} bereits bekannt.${alarme}`;
+			// Nur die hochgeladene Datei bewerten; `neu` umfasst das ganze Eingangsverzeichnis.
+			const lauf = e.neu.find((l) => l.dateiname === hochgeladen.dateiname);
+			if (!lauf) {
+				rueckmeldung = `„${hochgeladen.dateiname}“ war bereits bekannt; der Inhalt wurde nicht erneut übernommen.${alarme}`;
+			} else if (lauf.status === 'fehlerhaft') {
+				warnung = `„${hochgeladen.dateiname}“ ist fehlerhaft: ${ganzzahl(lauf.anzahl_fehler)} Zeilen konnten nicht ausgewertet werden.`;
+			} else {
+				rueckmeldung = `„${hochgeladen.dateiname}“ übernommen: ${ganzzahl(lauf.anzahl_zeilen)} Datenzeilen, ${ganzzahl(lauf.anzahl_neu)} neu, ${ganzzahl(lauf.anzahl_duplikate)} Duplikate, ${ganzzahl(lauf.anzahl_fehler)} Fehler.${alarme}`;
+			}
+			datei = null;
+			if (dateiEingabe) dateiEingabe.value = '';
 			laden();
 			auswahlLaden(true);
 		} catch (f) {
@@ -56,15 +102,53 @@
 <Seitenkopf
 	titel="Datenstand"
 	beschreibung="Welche Datenwellen sind in der Datenbank, über welchen Zeitraum und mit welchen Grenzwerten?"
->
-	{#snippet aktionen()}
-		<button class="knopf knopf-primaer" onclick={eingangVerarbeiten} disabled={verarbeitet}>
-			{verarbeitet ? 'Wird verarbeitet …' : 'Eingang verarbeiten'}
+/>
+
+<Panel titel="CSV-Datei hochladen">
+	<label
+		class="ablage"
+		class:zieht
+		ondragover={ueberAblage}
+		ondragleave={verlaesstAblage}
+		ondrop={ablegen}
+	>
+		<input
+			bind:this={dateiEingabe}
+			class="versteckt"
+			type="file"
+			accept=".csv,text/csv"
+			onchange={(e) => dateiWaehlen(e.currentTarget.files)}
+		/>
+		{#if datei}
+			<span class="dateiname">{datei.name}</span>
+			<span class="hilfetext">{ganzzahl(datei.size)} Byte</span>
+		{:else}
+			<span>CSV-Datei hierher ziehen oder klicken zum Auswählen</span>
+			<span class="hilfetext">UTF-8 mit BOM, Semikolon-getrennt, 22 Spalten</span>
+		{/if}
+	</label>
+	<div class="hochladen">
+		<button
+			class="knopf knopf-primaer"
+			onclick={hochladenUndVerarbeiten}
+			disabled={verarbeitet || !datei}
+		>
+			{verarbeitet ? 'Wird hochgeladen …' : 'Hochladen und verarbeiten'}
 		</button>
-	{/snippet}
-</Seitenkopf>
+		{#if datei}
+			<button class="knopf" onclick={dateiEntfernen} disabled={verarbeitet}>Entfernen</button>
+		{/if}
+	</div>
+</Panel>
 
 {#if rueckmeldung}<p role="status">{rueckmeldung}</p>{/if}
+{#if warnung}
+	<Hinweis
+		art="fehler"
+		titel={warnung}
+		text="Die betroffenen Zeilen sind unter „Importläufe“ aufgeführt."
+	/>
+{/if}
 {#if fehler}
 	<Hinweis
 		art="fehler"
@@ -78,7 +162,7 @@
 	fehler={abfrage.fehler}
 	leer={!abfrage.daten || abfrage.daten.importlaeufe.length === 0}
 	leerTitel="Noch keine Daten übernommen"
-	leerText="Lege Dateien in backend/data/eingang ab und wähle „Eingang verarbeiten“."
+	leerText="Lade oben eine CSV-Datei hoch und wähle „Hochladen und verarbeiten“."
 	erneut={abfrage.erneut}
 >
 	{#if abfrage.daten}
@@ -195,6 +279,45 @@
 </Zustand>
 
 <style>
+	.ablage {
+		display: grid;
+		justify-items: center;
+		gap: var(--abstand-1);
+		padding: var(--abstand-6);
+		border: 1px dashed var(--farbe-rahmen);
+		border-radius: var(--radius-panel);
+		background: var(--farbe-flaeche-sekundaer);
+		text-align: center;
+		cursor: pointer;
+	}
+
+	.ablage.zieht {
+		border-color: var(--farbe-akzent);
+		background: var(--farbe-flaeche);
+	}
+
+	.dateiname {
+		font-weight: 600;
+	}
+
+	.versteckt {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+		border: 0;
+	}
+
+	.hochladen {
+		display: flex;
+		gap: var(--abstand-2);
+		margin-top: var(--abstand-3);
+	}
+
 	.fuss {
 		margin-top: var(--abstand-3);
 	}

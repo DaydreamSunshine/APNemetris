@@ -6,7 +6,7 @@ from fastapi.routing import APIRoute
 
 from app import __version__
 from app.api import api_router
-from app.services.fehler import NichtGefunden
+from app.services.fehler import DateiZuGross, NichtGefunden, UngueltigeDatei
 from app.services.schraubdaten_import_service import DatenbankNichtMigriert
 
 logger = logging.getLogger(__name__)
@@ -33,6 +33,16 @@ app.include_router(api_router)
 @app.exception_handler(NichtGefunden)
 def nicht_gefunden(_: Request, fehler: NichtGefunden) -> JSONResponse:
     return JSONResponse(status_code=404, content={"detail": str(fehler)})
+
+
+@app.exception_handler(UngueltigeDatei)
+def ungueltige_datei(_: Request, fehler: UngueltigeDatei) -> JSONResponse:
+    return JSONResponse(status_code=400, content={"detail": str(fehler)})
+
+
+@app.exception_handler(DateiZuGross)
+def datei_zu_gross(_: Request, fehler: DateiZuGross) -> JSONResponse:
+    return JSONResponse(status_code=413, content={"detail": str(fehler)})
 
 
 @app.exception_handler(DatenbankNichtMigriert)
