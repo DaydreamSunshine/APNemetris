@@ -9,11 +9,15 @@ BACKEND_VERZEICHNIS = Path(__file__).resolve().parent.parent
 PROJEKT_VERZEICHNIS = BACKEND_VERZEICHNIS.parent
 DATEN_VERZEICHNIS = BACKEND_VERZEICHNIS / "data"
 
+# Obergrenze für einen einzelnen CSV-Upload; verhindert unbegrenztes Einlesen in den Speicher.
+MAX_UPLOAD_BYTES_STANDARD = 50 * 1024 * 1024
+
 
 @dataclass(frozen=True)
 class Einstellungen:
     datenbank_url: str
     eingang_verzeichnis: Path
+    max_upload_bytes: int = MAX_UPLOAD_BYTES_STANDARD
 
 
 @lru_cache
@@ -25,4 +29,5 @@ def einstellungen_laden() -> Einstellungen:
         eingang_verzeichnis=Path(
             os.environ.get("EINGANG_VERZEICHNIS", DATEN_VERZEICHNIS / "eingang")
         ),
+        max_upload_bytes=int(os.environ.get("MAX_UPLOAD_BYTES", str(MAX_UPLOAD_BYTES_STANDARD))),
     )

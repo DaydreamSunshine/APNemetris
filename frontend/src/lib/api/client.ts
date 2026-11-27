@@ -115,6 +115,14 @@ export function apiPost<P extends PfadMit<'post'>>(
 	return anfrage(pfad, mitInhalt('POST', inhalt));
 }
 
+export function apiUpload<P extends PfadMit<'post'>>(
+	pfad: P,
+	formulardaten: FormData
+): Promise<Antwort<P, 'post'>> {
+	// Kein Content-Type setzen: der Browser ergänzt die multipart-Grenze selbst.
+	return anfrage(pfad, { method: 'POST', body: formulardaten });
+}
+
 export function apiPatch<P extends PfadMit<'patch'>>(
 	pfad: P,
 	optionen: Optionen<P, 'patch'> & { inhalt: Inhalt<P, 'patch'> }

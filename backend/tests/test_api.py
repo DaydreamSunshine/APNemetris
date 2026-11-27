@@ -2,6 +2,9 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
+from app.konfiguration import Einstellungen, einstellungen_laden
+from app.main import app
+
 KOPFZEILE = (
     "production_timestamp;ingestion_batch;product_id;product_variant;fixture_carrier;"
     "screw_point_id;position_number;sequence_number;station;station_plc;description;"
@@ -25,6 +28,11 @@ def zeile(
 
 def csv_inhalt(*produkte: str) -> str:
     return "\n".join([KOPFZEILE, *(zeile(p) for p in produkte)]) + "\n"
+
+
+def upload_inhalt(*produkte: str, mit_bom: bool = True) -> bytes:
+    text = csv_inhalt(*produkte)
+    return (("\ufeff" if mit_bom else "") + text).encode("utf-8")
 
 
 def test_status(client: TestClient) -> None:
@@ -74,3 +82,83 @@ def test_neue_welle_wird_inkrementell_ergaenzt(client: TestClient, eingang: Path
     assert ergebnis["anzahl_bereits_bekannt"] == 0
     assert len(ergebnis["neu"]) == 2
     assert len(client.get("/api/importlaeufe").json()) == 2
+
+
+def test_upload_und_verarbeitung(client: TestClient, eingang: Path) -> None:
+    antwort = client.post(
+        "/api/importlaeufe/hochladen",
+        files={"datei": ("welle_1.csv", upload_inhalt("P-1", "P-2"), "text/csv")},
+    )
+
+    assert antwort.status_code == 200
+    assert antwort.json()["dateiname"] == "welle_1.csv"
+    assert (eingang / "welle_1.csv").exists()
+
+    ergebnis = client.post("/api/importlaeufe/eingang-verarbeiten").json()
+    assert ergebnis["anzahl_bereits_bekannt"] == 0
+    assert len(ergebnis["neu"]) == 1
+    assert ergebnis["neu"][0]["dateiname"] == "welle_1.csv"
+    assert ergebnis["neu"][0]["anzahl_zeilen"] == 2
+
+
+def test_upload_ohne_bom_wird_abgelehnt(client: TestClient, eingang: Path) -> None:
+    antwort = client.post(
+        "/api/importlaeufe/hochladen",
+        files={"datei": ("welle.csv", upload_inhalt("P-1", mit_bom=False), "text/csv")},
+    )
+
+    assert antwort.status_code == 400
+    assert "BOM" in antwort.json()["detail"]
+    assert list(eingang.glob("*.csv")) == []
+
+
+def test_upload_falsche_endung_wird_abgelehnt(client: TestClient, eingang: Path) -> None:
+    antwort = client.post(
+        "/api/importlaeufe/hochladen",
+        files={"datei": ("welle.txt", upload_inhalt("P-1"), "text/plain")},
+    )
+
+    assert antwort.status_code == 400
+    assert "Dateiendung" in antwort.json()["detail"]
+    assert list(eingang.glob("*.csv")) == []
+
+
+def test_upload_falsche_spaltenanzahl_wird_abgelehnt(client: TestClient, eingang: Path) -> None:
+    inhalt = "\ufeffspalte_a;spalte_b\n1;2\n".encode()
+
+    antwort = client.post(
+        "/api/importlaeufe/hochladen",
+        files={"datei": ("welle.csv", inhalt, "text/csv")},
+    )
+
+    assert antwort.status_code == 400
+    assert "Spaltenanzahl" in antwort.json()["detail"]
+    assert list(eingang.glob("*.csv")) == []
+
+
+def test_upload_ueberschreibt_keine_vorhandene_datei(client: TestClient, eingang: Path) -> None:
+    (eingang / "welle.csv").write_text(csv_inhalt("P-ALT"), encoding="utf-8")
+
+    antwort = client.post(
+        "/api/importlaeufe/hochladen",
+        files={"datei": ("welle.csv", upload_inhalt("P-NEU"), "text/csv")},
+    )
+
+    assert antwort.status_code == 200
+    assert antwort.json()["dateiname"] == "welle_1.csv"
+    assert (eingang / "welle.csv").read_text(encoding="utf-8") == csv_inhalt("P-ALT")
+
+
+def test_upload_zu_gross_wird_abgelehnt(client: TestClient, eingang: Path) -> None:
+    app.dependency_overrides[einstellungen_laden] = lambda: Einstellungen(
+        datenbank_url="sqlite://", eingang_verzeichnis=eingang, max_upload_bytes=16
+    )
+
+    antwort = client.post(
+        "/api/importlaeufe/hochladen",
+        files={"datei": ("welle.csv", upload_inhalt("P-1"), "text/csv")},
+    )
+
+    assert antwort.status_code == 413
+    assert "zu groß" in antwort.json()["detail"]
+    assert list(eingang.glob("*.csv")) == []

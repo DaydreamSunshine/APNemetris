@@ -38,6 +38,9 @@ SPALTEN_ZUORDNUNG: dict[str, str] = {
 SPALTEN = tuple(SPALTEN_ZUORDNUNG)
 FELDNAMEN = tuple(SPALTEN_ZUORDNUNG.values())
 TRENNZEICHEN = ";"
+# Lieferungen sind UTF-8 mit Byte-Reihenfolge-Markierung (BOM) und tragen die Endung .csv.
+DATEIENDUNG = ".csv"
+BOM = b"\xef\xbb\xbf"
 
 _GANZZAHL = re.compile(r"^\d+$")
 _DEZIMALZAHL = re.compile(r"^-?\d+(,\d+)?$")
@@ -142,6 +145,38 @@ def csv_einlesen(inhalt: bytes) -> EingeleseneDatei:
                 zeile.fehler.extend(ergebnis)
         zeilen.append(zeile)
     return EingeleseneDatei(zeilen, dateifehler)
+
+
+def upload_pruefen(dateiname: str, inhalt: bytes) -> list[str]:
+    """Prüft eine hochgeladene CSV-Datei auf Endung, UTF-8-BOM und Spaltenanzahl.
+
+    Liefert alle Beanstandungen als Text; eine leere Liste bedeutet, die Datei darf
+    übernommen werden. Die fachliche Prüfung der Zeilen (Typen, Werte) erfolgt
+    weiterhin beim Import.
+    """
+    fehler: list[str] = []
+    if not dateiname.lower().endswith(DATEIENDUNG):
+        fehler.append(f"Dateiendung: erwartet wird eine {DATEIENDUNG}-Datei")
+    if not inhalt.startswith(BOM):
+        fehler.append("UTF-8-BOM: die Datei beginnt nicht mit der Byte-Reihenfolge-Markierung")
+    spalten = _kopfspalten(inhalt)
+    if spalten is None:
+        fehler.append("Kodierung: die Kopfzeile ist nicht als UTF-8 lesbar")
+    elif len(spalten) != len(SPALTEN):
+        fehler.append(f"Spaltenanzahl: {len(spalten)} statt {len(SPALTEN)}")
+    return fehler
+
+
+def _kopfspalten(inhalt: bytes) -> list[str] | None:
+    """Spalten der ersten Zeile; None, wenn der Inhalt nicht UTF-8-dekodierbar ist."""
+    try:
+        text = inhalt.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return None
+    zeilen = text.splitlines()
+    if not zeilen:
+        return []
+    return [spalte.strip() for spalte in _felder(zeilen[0])]
 
 
 def _felder(zeile: str) -> list[str]:

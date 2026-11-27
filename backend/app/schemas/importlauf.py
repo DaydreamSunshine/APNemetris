@@ -28,3 +28,9 @@ class EingangErgebnis(BaseModel):
     anzahl_bereits_bekannt: int
     # Nach neuen Importen werden die Alarme ausgewertet (Schreibpfad der Analyse).
     alarme: AlarmauswertungErgebnis | None = None
+
+
+class UploadErgebnis(BaseModel):
+    """Bestätigung einer erfolgreich geprüften und abgelegten CSV-Datei."""
+
+    dateiname: str
