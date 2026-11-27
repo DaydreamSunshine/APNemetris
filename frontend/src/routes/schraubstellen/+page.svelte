@@ -1,18 +1,12 @@
 <script lang="ts">
-	import Hinweis from '#lib/komponenten/Hinweis.svelte';
-	import Panel from '#lib/komponenten/Panel.svelte';
-	import Seitenkopf from '#lib/komponenten/Seitenkopf.svelte';
+	import Gruppenseite from '#lib/komponenten/Gruppenseite.svelte';
 </script>
 
-<Seitenkopf
+<Gruppenseite
 	titel="Schraubstellenvergleich"
-	beschreibung="Welche Schraubstellen oder Prozessgruppen sind auffällig?"
+	beschreibung="Welche Schraubstellen weichen von der Referenz oder von den übrigen Stellen ab?"
+	pfad="/api/schraubstellen"
+	dimension="schraubstelle"
+	kennungTitel="Schraubstelle"
+	filterDimensionen={['prozessgruppe', 'produktvariante', 'werkstuecktraeger']}
 />
-
-<Panel titel="Schraubstellen">
-	<Hinweis
-		art="leer"
-		titel="Noch nicht umgesetzt"
-		text="Dieser Bereich wird nach dem Kick-off gefüllt, sobald Aufgabenstellung und Datenschema vorliegen."
-	/>
-</Panel>

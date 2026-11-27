@@ -4,172 +4,1868 @@
  */
 
 export interface paths {
-    "/api/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Status Lesen */
-        get: operations["status_lesen"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/importlaeufe": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Importlaeufe Auflisten */
-        get: operations["importlaeufe_auflisten"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/importlaeufe/eingang-verarbeiten": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Eingang Verarbeiten
-         * @description Übernimmt alle noch unbekannten Dateien aus dem Eingangsverzeichnis.
-         */
-        post: operations["eingang_verarbeiten"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
+	'/api/status': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Status Lesen */
+		get: operations['status_lesen'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/importlaeufe': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Importlaeufe Auflisten */
+		get: operations['importlaeufe_auflisten'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/importlaeufe/eingang-verarbeiten': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Eingang Verarbeiten
+		 * @description Übernimmt alle noch unbekannten Dateien aus dem Eingangsverzeichnis.
+		 */
+		post: operations['eingang_verarbeiten'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/datenstand': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Datenstand Lesen
+		 * @description Datenwellen über die Zeit, Importläufe und Konfigurationsversionen.
+		 */
+		get: operations['datenstand_lesen'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/auswahlwerte': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Auswahlwerte Lesen
+		 * @description Werte für Filterlisten, aus den vorhandenen Daten.
+		 */
+		get: operations['auswahlwerte_lesen'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/regelwerk': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Regelwerk Lesen
+		 * @description Methodik, Parameter und Regelkatalog mit Version (Transparenz).
+		 */
+		get: operations['regelwerk_lesen'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/kennzahlen': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Kennzahlen Lesen
+		 * @description FTTQ, Nacharbeit, NOK, Überlauf mit Fallzahl, Zeitraum und Referenzwert; Modusverteilung.
+		 */
+		get: operations['kennzahlen_lesen'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/verlauf': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Verlauf Lesen
+		 * @description Kennzahlen je Tag/Woche; mit Schraubstelle zusätzlich Drehmoment/Winkel und Grenzwerte.
+		 */
+		get: operations['verlauf_lesen'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/schraubstellen': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Schraubstellen Vergleichen */
+		get: operations['schraubstellen_vergleichen'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/prozessgruppen': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Prozessgruppen Vergleichen */
+		get: operations['prozessgruppen_vergleichen'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/varianten': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Varianten Vergleichen */
+		get: operations['varianten_vergleichen'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/werkstuecktraeger': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Werkstuecktraeger Vergleichen */
+		get: operations['werkstuecktraeger_vergleichen'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/auffaelligkeiten': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Auffaelligkeiten Ermitteln
+		 * @description Regelkatalog on-the-fly über das Fenster; nichts wird gespeichert.
+		 */
+		get: operations['auffaelligkeiten_ermitteln'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/auffaelligkeiten/{auffaelligkeit_id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Auffaelligkeit Lesen
+		 * @description Einzelne Auffälligkeit; gilt für denselben Filter und dieselbe Vergleichsbasis.
+		 */
+		get: operations['auffaelligkeit_lesen'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/korrelationen': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Korrelationen Berechnen
+		 * @description Fester Katalog K1–K6, jeweils mit Fallzahl und Hinweis: Korrelation ist keine Kausalität.
+		 */
+		get: operations['korrelationen_berechnen'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/schraubfaelle': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Schraubfaelle Auflisten
+		 * @description Drilldown auf einzelne Erstversuche mit Klasse, Messwerten und Grenzwerten.
+		 */
+		get: operations['schraubfaelle_auflisten'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/alarme': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Alarme Auflisten */
+		get: operations['alarme_auflisten'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/alarme/auswerten': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Alarme Auswerten
+		 * @description Regelkatalog über alle Datenwellen ausführen und Alarme gebündelt persistieren.
+		 */
+		post: operations['alarme_auswerten'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/alarme/{alarm_id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Alarm Lesen */
+		get: operations['alarm_lesen'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		/** Alarm Status Setzen */
+		patch: operations['alarm_status_setzen'];
+		trace?: never;
+	};
 }
 export type webhooks = Record<string, never>;
 export interface components {
-    schemas: {
-        /**
-         * EingangErgebnis
-         * @description Ergebnis eines Durchlaufs über das Eingangsverzeichnis.
-         */
-        EingangErgebnis: {
-            /** Neu */
-            neu: components["schemas"]["ImportlaufLesen"][];
-            /** Anzahl Bereits Bekannt */
-            anzahl_bereits_bekannt: number;
-        };
-        /**
-         * ImportStatus
-         * @enum {string}
-         */
-        ImportStatus: "registriert" | "importiert" | "fehlerhaft";
-        /** ImportlaufLesen */
-        ImportlaufLesen: {
-            /** Id */
-            id: number;
-            /** Dateiname */
-            dateiname: string;
-            /** Pruefsumme */
-            pruefsumme: string;
-            /**
-             * Importiert Am
-             * Format: date-time
-             */
-            importiert_am: string;
-            /** Anzahl Zeilen */
-            anzahl_zeilen: number;
-            status: components["schemas"]["ImportStatus"];
-        };
-        /** StatusAntwort */
-        StatusAntwort: {
-            /** Status */
-            status: string;
-            /** Datenbank Erreichbar */
-            datenbank_erreichbar: boolean;
-            /** Version */
-            version: string;
-        };
-    };
-    responses: never;
-    parameters: never;
-    requestBodies: never;
-    headers: never;
-    pathItems: never;
+	schemas: {
+		/** AlarmLesen */
+		AlarmLesen: {
+			/** Id */
+			id: number;
+			/** Titel */
+			titel: string;
+			schweregrad: components['schemas']['Schweregrad'];
+			status: components['schemas']['AlarmStatus'];
+			/**
+			 * Erkannt Am
+			 * Format: date-time
+			 */
+			erkannt_am: string;
+			/**
+			 * Beginn
+			 * Format: date-time
+			 */
+			beginn: string;
+			/** Ende */
+			ende: string | null;
+			/** Fenster */
+			fenster: string;
+			/** Kontext Typ */
+			kontext_typ: string;
+			/** Kontext Bezeichnung */
+			kontext_bezeichnung: string;
+			/** Betroffene */
+			betroffene: string[];
+			/** Kennzahl */
+			kennzahl: string;
+			/** Einheit */
+			einheit: string;
+			/** Aktueller Wert */
+			aktueller_wert: number;
+			/** Referenzwert */
+			referenzwert: number | null;
+			/** Fallzahl */
+			fallzahl: number;
+			/** Referenz Fallzahl */
+			referenz_fallzahl: number | null;
+			/** Pruefgroesse */
+			pruefgroesse: number | null;
+			/** Beobachtung */
+			beobachtung: string;
+			/** Interpretation */
+			interpretation: string | null;
+			/** Moegliche Einflussfaktoren */
+			moegliche_einflussfaktoren: string | null;
+			/** Begruendung */
+			begruendung: string;
+			/** Regel Id */
+			regel_id: string;
+			/** Regelwerk Version */
+			regelwerk_version: string;
+		};
+		/**
+		 * AlarmStatus
+		 * @enum {string}
+		 */
+		AlarmStatus: 'offen' | 'in_bearbeitung' | 'erledigt';
+		/** AlarmStatusSetzen */
+		AlarmStatusSetzen: {
+			status: components['schemas']['AlarmStatus'];
+		};
+		/** AlarmauswertungErgebnis */
+		AlarmauswertungErgebnis: {
+			/** Regelwerk Version */
+			regelwerk_version: string;
+			/** Fenster */
+			fenster: string[];
+			/** Anzahl Treffer */
+			anzahl_treffer: number;
+			/** Neu */
+			neu: number;
+			/** Aktualisiert */
+			aktualisiert: number;
+			/** Unveraendert */
+			unveraendert: number;
+		};
+		/**
+		 * Analysekontext
+		 * @description Nachvollziehbarkeit: womit, worüber und wogegen gerechnet wurde.
+		 */
+		Analysekontext: {
+			/** Regelwerk Version */
+			regelwerk_version: string;
+			/** Datenstand */
+			datenstand: string;
+			/** Filter */
+			filter: {
+				[key: string]: string;
+			};
+			basis: components['schemas']['Basis'];
+			/** Basis Beschreibung */
+			basis_beschreibung: string;
+			zeitraum: components['schemas']['Zeitraum'];
+			referenz_zeitraum: components['schemas']['Zeitraum'];
+			/**
+			 * Fallzahl
+			 * @description Erstversuche (= Schraubfälle) im Analysefenster
+			 */
+			fallzahl: number;
+			/**
+			 * Referenz Fallzahl
+			 * @description Erstversuche in der Vergleichsbasis
+			 */
+			referenz_fallzahl: number;
+		};
+		/** Anteilskennzahl */
+		Anteilskennzahl: {
+			kennzahl: components['schemas']['Kennzahl'];
+			/** Bezeichnung */
+			bezeichnung: string;
+			/** Definition */
+			definition: string;
+			/**
+			 * Wert
+			 * @description Anteil 0…1; leer, wenn keine Fälle
+			 */
+			wert: number | null;
+			/** Zaehler */
+			zaehler: number;
+			/** Fallzahl */
+			fallzahl: number;
+			zeitraum: components['schemas']['Zeitraum'];
+			/** Referenzwert */
+			referenzwert: number | null;
+			/** Referenz Zaehler */
+			referenz_zaehler: number;
+			/** Referenz Fallzahl */
+			referenz_fallzahl: number;
+			/**
+			 * Differenz
+			 * @description wert − referenzwert (Anteil)
+			 */
+			differenz: number | null;
+			/** Z Wert */
+			z_wert: number | null;
+			/** P Wert */
+			p_wert: number | null;
+			/** Belastbar */
+			belastbar: boolean;
+			schweregrad: components['schemas']['Schweregrad'];
+			/** Hoeher Ist Schlechter */
+			hoeher_ist_schlechter: boolean;
+		};
+		/** Auffaelligkeit */
+		Auffaelligkeit: {
+			/** Id */
+			id: string;
+			/** Regel Id */
+			regel_id: string;
+			/** Titel */
+			titel: string;
+			schweregrad: components['schemas']['Schweregrad'];
+			/** Kennzahl */
+			kennzahl: string;
+			/** Einheit */
+			einheit: string;
+			kontext_typ: components['schemas']['Dimension'];
+			/** Kontext Kennung */
+			kontext_kennung: string;
+			/** Kontext Bezeichnung */
+			kontext_bezeichnung: string;
+			/** Betroffene */
+			betroffene: string[];
+			/** Richtung */
+			richtung: string;
+			/** Aktueller Wert */
+			aktueller_wert: number;
+			/** Referenzwert */
+			referenzwert: number | null;
+			/** Fallzahl */
+			fallzahl: number;
+			/** Referenz Fallzahl */
+			referenz_fallzahl: number | null;
+			/** Pruefgroesse */
+			pruefgroesse: number | null;
+			/**
+			 * Beginn
+			 * Format: date-time
+			 */
+			beginn: string;
+			/**
+			 * Ende
+			 * Format: date-time
+			 */
+			ende: string;
+			/** Fenster */
+			fenster: string;
+			/** Beobachtung */
+			beobachtung: string;
+			/** Interpretation */
+			interpretation: string;
+			/** Moegliche Einflussfaktoren */
+			moegliche_einflussfaktoren: string;
+			/** Begruendung */
+			begruendung: string;
+			/** Regelwerk Version */
+			regelwerk_version: string;
+		};
+		/** AuffaelligkeitenAntwort */
+		AuffaelligkeitenAntwort: {
+			kontext: components['schemas']['Analysekontext'];
+			/** Anzahl Je Schweregrad */
+			anzahl_je_schweregrad: {
+				[key: string]: number;
+			};
+			/** Auffaelligkeiten */
+			auffaelligkeiten: components['schemas']['Auffaelligkeit'][];
+		};
+		/**
+		 * Auswahlwerte
+		 * @description Werte für Filterlisten im Frontend (aus den Daten, nicht vorgegeben).
+		 */
+		Auswahlwerte: {
+			/** Batches */
+			batches: string[];
+			/** Schraubstellen */
+			schraubstellen: string[];
+			/** Prozessgruppen */
+			prozessgruppen: string[];
+			/** Produktvarianten */
+			produktvarianten: string[];
+			/** Werkstuecktraeger */
+			werkstuecktraeger: string[];
+			/** Erster Tag */
+			erster_tag: string | null;
+			/** Letzter Tag */
+			letzter_tag: string | null;
+		};
+		/**
+		 * Basis
+		 * @description Vergleichsbasis für den Referenzwert.
+		 * @enum {string}
+		 */
+		Basis: 'gesamt' | 'rest' | 'vorher' | 'historisch';
+		/** Basisdefinition */
+		Basisdefinition: {
+			basis: components['schemas']['Basis'];
+			/** Beschreibung */
+			beschreibung: string;
+		};
+		/** Batchuebersicht */
+		Batchuebersicht: {
+			/** Ingestion Batch */
+			ingestion_batch: string;
+			/** Ist Historisch */
+			ist_historisch: boolean;
+			/** Anzahl Vorgaenge */
+			anzahl_vorgaenge: number;
+			/** Anzahl Produkte */
+			anzahl_produkte: number;
+			/**
+			 * Erster Zeitpunkt
+			 * Format: date-time
+			 */
+			erster_zeitpunkt: string;
+			/**
+			 * Letzter Zeitpunkt
+			 * Format: date-time
+			 */
+			letzter_zeitpunkt: string;
+			/** Anzahl Produktionstage */
+			anzahl_produktionstage: number;
+		};
+		/**
+		 * Bewertung
+		 * @enum {string}
+		 */
+		Bewertung: 'gut' | 'schlecht' | 'warnung' | 'hinweis';
+		/** DatenstandAntwort */
+		DatenstandAntwort: {
+			/** Version */
+			version: string;
+			/** Regelwerk Version */
+			regelwerk_version: string;
+			/** Anzahl Schraubfaelle */
+			anzahl_schraubfaelle: number;
+			/** Anzahl Vorgaenge */
+			anzahl_vorgaenge: number;
+			/** Batches */
+			batches: components['schemas']['Batchuebersicht'][];
+			/** Importlaeufe */
+			importlaeufe: components['schemas']['ImportlaufLesen'][];
+			/** Konfigurationen */
+			konfigurationen: components['schemas']['Grenzwertversion'][];
+		};
+		/**
+		 * Dimension
+		 * @enum {string}
+		 */
+		Dimension:
+			'gesamt' | 'schraubstelle' | 'prozessgruppe' | 'produktvariante' | 'werkstuecktraeger';
+		/**
+		 * EingangErgebnis
+		 * @description Ergebnis eines Durchlaufs über das Eingangsverzeichnis.
+		 */
+		EingangErgebnis: {
+			/** Neu */
+			neu: components['schemas']['ImportlaufLesen'][];
+			/** Anzahl Bereits Bekannt */
+			anzahl_bereits_bekannt: number;
+			alarme?: components['schemas']['AlarmauswertungErgebnis'] | null;
+		};
+		/** Grenzwertversion */
+		Grenzwertversion: {
+			/** Konfiguration Id */
+			konfiguration_id: number;
+			/** Schraubstelle */
+			schraubstelle: string;
+			/** Station */
+			station: string;
+			/** Station Sps */
+			station_sps: string;
+			/** Positionsnummer */
+			positionsnummer: number;
+			/** Beschreibung */
+			beschreibung: string;
+			/** Drehmoment Min */
+			drehmoment_min: number;
+			/** Drehmoment Max */
+			drehmoment_max: number;
+			/** Winkel Min */
+			winkel_min: number;
+			/** Winkel Max */
+			winkel_max: number;
+			/**
+			 * Erstmals Gesehen
+			 * Format: date-time
+			 */
+			erstmals_gesehen: string;
+			/**
+			 * Zuletzt Gesehen
+			 * Format: date-time
+			 */
+			zuletzt_gesehen: string;
+			/** Anzahl Vorgaenge */
+			anzahl_vorgaenge: number;
+		};
+		/** GruppenAntwort */
+		GruppenAntwort: {
+			kontext: components['schemas']['Analysekontext'];
+			dimension: components['schemas']['Dimension'];
+			/** Gruppen */
+			gruppen: components['schemas']['Gruppenzeile'][];
+			/** Hinweise */
+			hinweise: string[];
+		};
+		/**
+		 * Gruppenvergleich
+		 * @description NOK-Rate der Gruppe gegen alle übrigen Gruppen desselben Fensters.
+		 */
+		Gruppenvergleich: {
+			/** Wert */
+			wert: number | null;
+			/** Rest Wert */
+			rest_wert: number | null;
+			/** Rest Fallzahl */
+			rest_fallzahl: number;
+			/** Differenz */
+			differenz: number | null;
+			/** Z Wert */
+			z_wert: number | null;
+			/** Belastbar */
+			belastbar: boolean;
+			schweregrad: components['schemas']['Schweregrad'];
+		};
+		/** Gruppenzeile */
+		Gruppenzeile: {
+			/** Kennung */
+			kennung: string;
+			/** Bezeichnung */
+			bezeichnung: string;
+			/** Fallzahl */
+			fallzahl: number;
+			zeitraum: components['schemas']['Zeitraum'];
+			fttq: components['schemas']['Anteilskennzahl'];
+			nacharbeitsquote: components['schemas']['Anteilskennzahl'];
+			nok_rate: components['schemas']['Anteilskennzahl'];
+			ueberlaufquote: components['schemas']['Anteilskennzahl'];
+			vergleich_rest: components['schemas']['Gruppenvergleich'];
+			status: components['schemas']['Schweregrad'];
+			/** Status Begruendung */
+			status_begruendung: string;
+			/**
+			 * Anzahl Warnungen
+			 * @description Winkelgrenze ohne NOK (M5)
+			 */
+			anzahl_warnungen: number;
+			/** Modi */
+			modi: components['schemas']['Modusanteil'][];
+			drehmoment: components['schemas']['Verteilungswerte'] | null;
+			winkel: components['schemas']['Verteilungswerte'] | null;
+			/** Grenzwerte */
+			grenzwerte: components['schemas']['Grenzwertversion'][];
+		};
+		/** HTTPValidationError */
+		HTTPValidationError: {
+			/** Detail */
+			detail?: components['schemas']['ValidationError'][];
+		};
+		/**
+		 * ImportStatus
+		 * @enum {string}
+		 */
+		ImportStatus: 'registriert' | 'importiert' | 'fehlerhaft';
+		/** ImportlaufLesen */
+		ImportlaufLesen: {
+			/** Id */
+			id: number;
+			/** Dateiname */
+			dateiname: string;
+			/** Pruefsumme */
+			pruefsumme: string;
+			/**
+			 * Importiert Am
+			 * Format: date-time
+			 */
+			importiert_am: string;
+			/** Anzahl Zeilen */
+			anzahl_zeilen: number;
+			status: components['schemas']['ImportStatus'];
+			/** Ingestion Batch */
+			ingestion_batch: string | null;
+			/** Anzahl Neu */
+			anzahl_neu: number;
+			/** Anzahl Duplikate */
+			anzahl_duplikate: number;
+			/** Anzahl Fehler */
+			anzahl_fehler: number;
+		};
+		/**
+		 * Intervall
+		 * @enum {string}
+		 */
+		Intervall: 'tag' | 'woche';
+		/**
+		 * Kennzahl
+		 * @enum {string}
+		 */
+		Kennzahl: 'fttq' | 'nacharbeitsquote' | 'nok_rate' | 'ueberlaufquote';
+		/** Kennzahldefinition */
+		Kennzahldefinition: {
+			kennzahl: components['schemas']['Kennzahl'];
+			/** Bezeichnung */
+			bezeichnung: string;
+			/** Definition */
+			definition: string;
+		};
+		/** KennzahlenAntwort */
+		KennzahlenAntwort: {
+			kontext: components['schemas']['Analysekontext'];
+			/** Kennzahlen */
+			kennzahlen: components['schemas']['Anteilskennzahl'][];
+			/** Modi */
+			modi: components['schemas']['Modusanteil'][];
+			/**
+			 * Endergebnis Nok
+			 * @description Schraubfälle, deren Endergebnis NOK ist
+			 */
+			endergebnis_nok: number;
+			drehmoment: components['schemas']['Verteilungswerte'] | null;
+			winkel: components['schemas']['Verteilungswerte'] | null;
+			/** Grenzwerte */
+			grenzwerte: components['schemas']['Grenzwertversion'][];
+			/** Hinweise */
+			hinweise: string[];
+		};
+		/** Klassendefinition */
+		Klassendefinition: {
+			klasse: components['schemas']['Qualitaetsklasse'];
+			/** Modus */
+			modus: string;
+			/** Bezeichnung */
+			bezeichnung: string;
+			bewertung: components['schemas']['Bewertung'];
+			/** Regel */
+			regel: string;
+		};
+		/** Korrelation */
+		Korrelation: {
+			/** Katalog Id */
+			katalog_id: string;
+			/** Titel */
+			titel: string;
+			/** Verfahren */
+			verfahren: string;
+			/** Guardrail */
+			guardrail: string;
+			/** Koeffizient */
+			koeffizient: number | null;
+			/** Koeffizient Art */
+			koeffizient_art: string;
+			/** Pruefgroesse */
+			pruefgroesse: number | null;
+			/** P Wert */
+			p_wert: number | null;
+			/** Freiheitsgrade */
+			freiheitsgrade: number | null;
+			/** Fallzahl */
+			fallzahl: number;
+			/** Aussage */
+			aussage: string;
+			/** Hinweise */
+			hinweise: string[];
+			tabelle: components['schemas']['Tabellendaten'] | null;
+		};
+		/** KorrelationenAntwort */
+		KorrelationenAntwort: {
+			kontext: components['schemas']['Analysekontext'];
+			/** Hinweis Kausalitaet */
+			hinweis_kausalitaet: string;
+			/** Korrelationen */
+			korrelationen: components['schemas']['Korrelation'][];
+		};
+		/** Korrelationsdefinition */
+		Korrelationsdefinition: {
+			/** Id */
+			id: string;
+			/** Titel */
+			titel: string;
+			/** Verfahren */
+			verfahren: string;
+			/** Guardrail */
+			guardrail: string;
+		};
+		/** Modusanteil */
+		Modusanteil: {
+			klasse: components['schemas']['Qualitaetsklasse'];
+			/** Modus */
+			modus: string;
+			/** Bezeichnung */
+			bezeichnung: string;
+			bewertung: components['schemas']['Bewertung'];
+			/** Regel */
+			regel: string;
+			/** Anzahl */
+			anzahl: number;
+			/** Anteil */
+			anteil: number | null;
+			/** Referenz Anzahl */
+			referenz_anzahl: number;
+			/** Referenzanteil */
+			referenzanteil: number | null;
+		};
+		/**
+		 * Qualitaetsklasse
+		 * @enum {string}
+		 */
+		Qualitaetsklasse:
+			| 'OK'
+			| 'NOK_UEBERLAUF'
+			| 'NOK_DURCHGEDREHT'
+			| 'NOK_DREHMOMENT_UNTEN'
+			| 'NOK_DREHMOMENT_OBEN'
+			| 'NOK_WINKEL'
+			| 'NOK_OHNE_MESSGRUND'
+			| 'WINKELGRENZE_OHNE_NOK'
+			| 'NACHARBEIT_OHNE_MESSNOK'
+			| 'DOPPELSEQUENZ';
+		/** Referenzlinien */
+		Referenzlinien: {
+			/** Fallzahl */
+			fallzahl: number;
+			/** Fttq */
+			fttq: number | null;
+			/** Nacharbeitsquote */
+			nacharbeitsquote: number | null;
+			/** Nok Rate */
+			nok_rate: number | null;
+			/** Ueberlaufquote */
+			ueberlaufquote: number | null;
+			/** Drehmoment Median */
+			drehmoment_median: number | null;
+			/** Winkel Median */
+			winkel_median: number | null;
+		};
+		/** Regeldefinition */
+		Regeldefinition: {
+			/** Id */
+			id: string;
+			/** Titel */
+			titel: string;
+			/** Typ */
+			typ: string;
+			/** Eingaben */
+			eingaben: string;
+			/** Verfahren */
+			verfahren: string;
+			/** Schweregrad */
+			schweregrad: string;
+		};
+		/** RegelwerkAntwort */
+		RegelwerkAntwort: {
+			/** Version */
+			version: string;
+			/** Grundsatz */
+			grundsatz: string;
+			/** Parameter */
+			parameter: components['schemas']['RegelwerkParameter'][];
+			/** Kennzahlen */
+			kennzahlen: components['schemas']['Kennzahldefinition'][];
+			/** Klassen */
+			klassen: components['schemas']['Klassendefinition'][];
+			/** Regeln */
+			regeln: components['schemas']['Regeldefinition'][];
+			/** Korrelationen */
+			korrelationen: components['schemas']['Korrelationsdefinition'][];
+			/** Basen */
+			basen: components['schemas']['Basisdefinition'][];
+		};
+		/** RegelwerkParameter */
+		RegelwerkParameter: {
+			/** Name */
+			name: string;
+			/** Wert */
+			wert: number;
+			/** Beschreibung */
+			beschreibung: string;
+		};
+		/**
+		 * Richtung
+		 * @enum {string}
+		 */
+		Richtung: 'unter' | 'innerhalb' | 'ueber';
+		/** SchraubfaelleAntwort */
+		SchraubfaelleAntwort: {
+			/** Filter */
+			filter: {
+				[key: string]: string;
+			};
+			/** Gesamt */
+			gesamt: number;
+			/** Seite */
+			seite: number;
+			/** Seitengroesse */
+			seitengroesse: number;
+			/** Eintraege */
+			eintraege: components['schemas']['Schraubfallzeile'][];
+		};
+		/** Schraubfallzeile */
+		Schraubfallzeile: {
+			/** Schraubfall Id */
+			schraubfall_id: number;
+			/** Produkt Kennung */
+			produkt_kennung: string;
+			/**
+			 * Produktionszeitpunkt
+			 * Format: date-time
+			 */
+			produktionszeitpunkt: string;
+			/** Ingestion Batch */
+			ingestion_batch: string;
+			/** Schraubstelle */
+			schraubstelle: string;
+			/** Station */
+			station: string;
+			/** Station Sps */
+			station_sps: string;
+			/** Produktvariante */
+			produktvariante: string;
+			/** Werkstuecktraeger */
+			werkstuecktraeger: string;
+			klasse: components['schemas']['Qualitaetsklasse'];
+			/** Modus */
+			modus: string;
+			bewertung: components['schemas']['Bewertung'];
+			/** Sps Status */
+			sps_status: string;
+			/** Versuchsanzahl */
+			versuchsanzahl: number;
+			/** Sequenznummer */
+			sequenznummer: number;
+			/** Drehmoment Ist */
+			drehmoment_ist: number;
+			/** Drehmoment Min */
+			drehmoment_min: number;
+			/** Drehmoment Max */
+			drehmoment_max: number;
+			drehmoment_richtung: components['schemas']['Richtung'];
+			/** Winkel Ist */
+			winkel_ist: number;
+			/** Winkel Min */
+			winkel_min: number;
+			/** Winkel Max */
+			winkel_max: number;
+			winkel_richtung: components['schemas']['Richtung'];
+			/** Ist Ueberlauf */
+			ist_ueberlauf: boolean;
+			/** Endergebnis Sps Status */
+			endergebnis_sps_status: string | null;
+		};
+		/**
+		 * Schweregrad
+		 * @enum {string}
+		 */
+		Schweregrad: 'Normal' | 'Information' | 'Warnung' | 'Kritisch' | 'Unbekannt';
+		/** StatusAntwort */
+		StatusAntwort: {
+			/** Status */
+			status: string;
+			/** Datenbank Erreichbar */
+			datenbank_erreichbar: boolean;
+			/** Version */
+			version: string;
+		};
+		/** Tabellendaten */
+		Tabellendaten: {
+			/** Spalten */
+			spalten: string[];
+			/** Zeilen */
+			zeilen: (string | number | null)[][];
+		};
+		/** ValidationError */
+		ValidationError: {
+			/** Location */
+			loc: (string | number)[];
+			/** Message */
+			msg: string;
+			/** Error Type */
+			type: string;
+			/** Input */
+			input?: unknown;
+			/** Context */
+			ctx?: Record<string, never>;
+		};
+		/** VerlaufAntwort */
+		VerlaufAntwort: {
+			kontext: components['schemas']['Analysekontext'];
+			intervall: components['schemas']['Intervall'];
+			/** Punkte */
+			punkte: components['schemas']['Verlaufspunkt'][];
+			referenz: components['schemas']['Referenzlinien'];
+			/** Grenzwerte */
+			grenzwerte: components['schemas']['Grenzwertversion'][];
+			/** Hinweise */
+			hinweise: string[];
+		};
+		/** Verlaufspunkt */
+		Verlaufspunkt: {
+			/**
+			 * Beginn
+			 * Format: date
+			 */
+			beginn: string;
+			/**
+			 * Ende
+			 * Format: date
+			 * @description Letzter Tag des Fensters (einschließlich)
+			 */
+			ende: string;
+			/** Bezeichnung */
+			bezeichnung: string;
+			/** Fallzahl */
+			fallzahl: number;
+			/** Nok */
+			nok: number;
+			/** Nacharbeit */
+			nacharbeit: number;
+			/** Ueberlauf */
+			ueberlauf: number;
+			/** Fttq */
+			fttq: number | null;
+			/** Nacharbeitsquote */
+			nacharbeitsquote: number | null;
+			/** Nok Rate */
+			nok_rate: number | null;
+			/** Ueberlaufquote */
+			ueberlaufquote: number | null;
+			drehmoment: components['schemas']['Verteilungswerte'] | null;
+			winkel: components['schemas']['Verteilungswerte'] | null;
+		};
+		/** Verteilungswerte */
+		Verteilungswerte: {
+			/** Einheit */
+			einheit: string;
+			/** Anzahl */
+			anzahl: number;
+			/**
+			 * Anzahl Ausgeschlossen
+			 * @description Überlaufcodes, nicht in der Statistik
+			 */
+			anzahl_ausgeschlossen: number;
+			/** Mittelwert */
+			mittelwert: number | null;
+			/** Standardabweichung */
+			standardabweichung: number | null;
+			/** Minimum */
+			minimum: number | null;
+			/** P25 */
+			p25: number | null;
+			/** Median */
+			median: number | null;
+			/** P75 */
+			p75: number | null;
+			/** Maximum */
+			maximum: number | null;
+		};
+		/** Zeitraum */
+		Zeitraum: {
+			/** Von */
+			von: string | null;
+			/** Bis */
+			bis: string | null;
+		};
+	};
+	responses: never;
+	parameters: never;
+	requestBodies: never;
+	headers: never;
+	pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    status_lesen: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StatusAntwort"];
-                };
-            };
-        };
-    };
-    importlaeufe_auflisten: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ImportlaufLesen"][];
-                };
-            };
-        };
-    };
-    eingang_verarbeiten: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EingangErgebnis"];
-                };
-            };
-        };
-    };
+	status_lesen: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['StatusAntwort'];
+				};
+			};
+		};
+	};
+	importlaeufe_auflisten: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ImportlaufLesen'][];
+				};
+			};
+		};
+	};
+	eingang_verarbeiten: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['EingangErgebnis'];
+				};
+			};
+		};
+	};
+	datenstand_lesen: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['DatenstandAntwort'];
+				};
+			};
+		};
+	};
+	auswahlwerte_lesen: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['Auswahlwerte'];
+				};
+			};
+		};
+	};
+	regelwerk_lesen: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['RegelwerkAntwort'];
+				};
+			};
+		};
+	};
+	kennzahlen_lesen: {
+		parameters: {
+			query?: {
+				/** @description Vergleichsbasis des Referenzwerts: gesamt (Standard), rest (Komplement des Fensters), vorher (alle Daten davor), historisch (August-Lieferung) */
+				basis?: components['schemas']['Basis'];
+				/** @description Erster Produktionstag (einschließlich) */
+				von?: string | null;
+				/** @description Letzter Produktionstag (einschließlich) */
+				bis?: string | null;
+				/** @description Datenwelle (ingestion_batch) */
+				batch?: string | null;
+				/** @description z. B. A-FS-8 */
+				schraubstelle?: string | null;
+				/** @description Logische Station, z. B. 50 */
+				prozessgruppe?: string | null;
+				produktvariante?: string | null;
+				werkstuecktraeger?: string | null;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['KennzahlenAntwort'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	verlauf_lesen: {
+		parameters: {
+			query?: {
+				/** @description Vergleichsbasis des Referenzwerts: gesamt (Standard), rest (Komplement des Fensters), vorher (alle Daten davor), historisch (August-Lieferung) */
+				basis?: components['schemas']['Basis'];
+				intervall?: components['schemas']['Intervall'];
+				/** @description Erster Produktionstag (einschließlich) */
+				von?: string | null;
+				/** @description Letzter Produktionstag (einschließlich) */
+				bis?: string | null;
+				/** @description Datenwelle (ingestion_batch) */
+				batch?: string | null;
+				/** @description z. B. A-FS-8 */
+				schraubstelle?: string | null;
+				/** @description Logische Station, z. B. 50 */
+				prozessgruppe?: string | null;
+				produktvariante?: string | null;
+				werkstuecktraeger?: string | null;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VerlaufAntwort'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	schraubstellen_vergleichen: {
+		parameters: {
+			query?: {
+				/** @description Vergleichsbasis des Referenzwerts: gesamt (Standard), rest (Komplement des Fensters), vorher (alle Daten davor), historisch (August-Lieferung) */
+				basis?: components['schemas']['Basis'];
+				/** @description Erster Produktionstag (einschließlich) */
+				von?: string | null;
+				/** @description Letzter Produktionstag (einschließlich) */
+				bis?: string | null;
+				/** @description Datenwelle (ingestion_batch) */
+				batch?: string | null;
+				/** @description z. B. A-FS-8 */
+				schraubstelle?: string | null;
+				/** @description Logische Station, z. B. 50 */
+				prozessgruppe?: string | null;
+				produktvariante?: string | null;
+				werkstuecktraeger?: string | null;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GruppenAntwort'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	prozessgruppen_vergleichen: {
+		parameters: {
+			query?: {
+				/** @description Vergleichsbasis des Referenzwerts: gesamt (Standard), rest (Komplement des Fensters), vorher (alle Daten davor), historisch (August-Lieferung) */
+				basis?: components['schemas']['Basis'];
+				/** @description Erster Produktionstag (einschließlich) */
+				von?: string | null;
+				/** @description Letzter Produktionstag (einschließlich) */
+				bis?: string | null;
+				/** @description Datenwelle (ingestion_batch) */
+				batch?: string | null;
+				/** @description z. B. A-FS-8 */
+				schraubstelle?: string | null;
+				/** @description Logische Station, z. B. 50 */
+				prozessgruppe?: string | null;
+				produktvariante?: string | null;
+				werkstuecktraeger?: string | null;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GruppenAntwort'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	varianten_vergleichen: {
+		parameters: {
+			query?: {
+				/** @description Vergleichsbasis des Referenzwerts: gesamt (Standard), rest (Komplement des Fensters), vorher (alle Daten davor), historisch (August-Lieferung) */
+				basis?: components['schemas']['Basis'];
+				/** @description Erster Produktionstag (einschließlich) */
+				von?: string | null;
+				/** @description Letzter Produktionstag (einschließlich) */
+				bis?: string | null;
+				/** @description Datenwelle (ingestion_batch) */
+				batch?: string | null;
+				/** @description z. B. A-FS-8 */
+				schraubstelle?: string | null;
+				/** @description Logische Station, z. B. 50 */
+				prozessgruppe?: string | null;
+				produktvariante?: string | null;
+				werkstuecktraeger?: string | null;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GruppenAntwort'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	werkstuecktraeger_vergleichen: {
+		parameters: {
+			query?: {
+				/** @description Vergleichsbasis des Referenzwerts: gesamt (Standard), rest (Komplement des Fensters), vorher (alle Daten davor), historisch (August-Lieferung) */
+				basis?: components['schemas']['Basis'];
+				/** @description Erster Produktionstag (einschließlich) */
+				von?: string | null;
+				/** @description Letzter Produktionstag (einschließlich) */
+				bis?: string | null;
+				/** @description Datenwelle (ingestion_batch) */
+				batch?: string | null;
+				/** @description z. B. A-FS-8 */
+				schraubstelle?: string | null;
+				/** @description Logische Station, z. B. 50 */
+				prozessgruppe?: string | null;
+				produktvariante?: string | null;
+				werkstuecktraeger?: string | null;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GruppenAntwort'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	auffaelligkeiten_ermitteln: {
+		parameters: {
+			query?: {
+				/** @description Vergleichsbasis des Referenzwerts: gesamt (Standard), rest (Komplement des Fensters), vorher (alle Daten davor), historisch (August-Lieferung) */
+				basis?: components['schemas']['Basis'];
+				schweregrad?: components['schemas']['Schweregrad'] | null;
+				regel_id?: string | null;
+				/** @description Erster Produktionstag (einschließlich) */
+				von?: string | null;
+				/** @description Letzter Produktionstag (einschließlich) */
+				bis?: string | null;
+				/** @description Datenwelle (ingestion_batch) */
+				batch?: string | null;
+				/** @description z. B. A-FS-8 */
+				schraubstelle?: string | null;
+				/** @description Logische Station, z. B. 50 */
+				prozessgruppe?: string | null;
+				produktvariante?: string | null;
+				werkstuecktraeger?: string | null;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AuffaelligkeitenAntwort'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	auffaelligkeit_lesen: {
+		parameters: {
+			query?: {
+				/** @description Vergleichsbasis des Referenzwerts: gesamt (Standard), rest (Komplement des Fensters), vorher (alle Daten davor), historisch (August-Lieferung) */
+				basis?: components['schemas']['Basis'];
+				/** @description Erster Produktionstag (einschließlich) */
+				von?: string | null;
+				/** @description Letzter Produktionstag (einschließlich) */
+				bis?: string | null;
+				/** @description Datenwelle (ingestion_batch) */
+				batch?: string | null;
+				/** @description z. B. A-FS-8 */
+				schraubstelle?: string | null;
+				/** @description Logische Station, z. B. 50 */
+				prozessgruppe?: string | null;
+				produktvariante?: string | null;
+				werkstuecktraeger?: string | null;
+			};
+			header?: never;
+			path: {
+				auffaelligkeit_id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['Auffaelligkeit'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	korrelationen_berechnen: {
+		parameters: {
+			query?: {
+				katalog_id?: string | null;
+				/** @description Erster Produktionstag (einschließlich) */
+				von?: string | null;
+				/** @description Letzter Produktionstag (einschließlich) */
+				bis?: string | null;
+				/** @description Datenwelle (ingestion_batch) */
+				batch?: string | null;
+				/** @description z. B. A-FS-8 */
+				schraubstelle?: string | null;
+				/** @description Logische Station, z. B. 50 */
+				prozessgruppe?: string | null;
+				produktvariante?: string | null;
+				werkstuecktraeger?: string | null;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['KorrelationenAntwort'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	schraubfaelle_auflisten: {
+		parameters: {
+			query?: {
+				klasse?: components['schemas']['Qualitaetsklasse'] | null;
+				nur_auffaellige?: boolean;
+				seite?: number;
+				seitengroesse?: number;
+				sortierung?: 'zeitpunkt_ab' | 'zeitpunkt_auf' | 'drehmoment_abweichung' | 'winkel_ab';
+				/** @description Erster Produktionstag (einschließlich) */
+				von?: string | null;
+				/** @description Letzter Produktionstag (einschließlich) */
+				bis?: string | null;
+				/** @description Datenwelle (ingestion_batch) */
+				batch?: string | null;
+				/** @description z. B. A-FS-8 */
+				schraubstelle?: string | null;
+				/** @description Logische Station, z. B. 50 */
+				prozessgruppe?: string | null;
+				produktvariante?: string | null;
+				werkstuecktraeger?: string | null;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['SchraubfaelleAntwort'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	alarme_auflisten: {
+		parameters: {
+			query?: {
+				schweregrad?: components['schemas']['Schweregrad'] | null;
+				status?: components['schemas']['AlarmStatus'] | null;
+				regel_id?: string | null;
+				kontext_typ?: components['schemas']['Dimension'] | null;
+				fenster?: string | null;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AlarmLesen'][];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	alarme_auswerten: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AlarmauswertungErgebnis'];
+				};
+			};
+		};
+	};
+	alarm_lesen: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				alarm_id: number;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AlarmLesen'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	alarm_status_setzen: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				alarm_id: number;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['AlarmStatusSetzen'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AlarmLesen'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
 }

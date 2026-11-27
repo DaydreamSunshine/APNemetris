@@ -1,6 +1,6 @@
 """Alle Modelle hier importieren, damit Alembic sie über Basis.metadata findet."""
 
-from app.models.alarm import Alarm, Schweregrad
+from app.models.alarm import Alarm, AlarmStatus, Schweregrad
 from app.models.basis import Basis
 from app.models.importlauf import (
     ImportFehler,
@@ -22,6 +22,7 @@ from app.models.stammdaten import (
 
 __all__ = [
     "Alarm",
+    "AlarmStatus",
     "Basis",
     "ImportFehler",
     "ImportStatus",

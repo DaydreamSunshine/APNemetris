@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	export type Statusstufe = 'normal' | 'information' | 'warnung' | 'kritisch' | 'unbekannt';
+	import type { Statusstufe } from '#lib/status.ts';
 
 	const standardtexte: Record<Statusstufe, string> = {
 		normal: 'Normal',

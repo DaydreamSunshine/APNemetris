@@ -1,18 +1,12 @@
 <script lang="ts">
-	import Hinweis from '#lib/komponenten/Hinweis.svelte';
-	import Panel from '#lib/komponenten/Panel.svelte';
-	import Seitenkopf from '#lib/komponenten/Seitenkopf.svelte';
+	import Gruppenseite from '#lib/komponenten/Gruppenseite.svelte';
 </script>
 
-<Seitenkopf
-	titel="Werkstückträgeranalyse"
-	beschreibung="Treten Effekte bei bestimmten Werkstückträgern gehäuft auf?"
+<Gruppenseite
+	titel="Werkstückträger"
+	beschreibung="Häufen sich NOK auf bestimmten Werkstückträgern?"
+	pfad="/api/werkstuecktraeger"
+	dimension="werkstuecktraeger"
+	kennungTitel="Werkstückträger"
+	filterDimensionen={['schraubstelle', 'prozessgruppe', 'produktvariante']}
 />
-
-<Panel titel="Werkstückträger">
-	<Hinweis
-		art="leer"
-		titel="Noch nicht umgesetzt"
-		text="Dieser Bereich wird nach dem Kick-off gefüllt, sobald Aufgabenstellung und Datenschema vorliegen."
-	/>
-</Panel>

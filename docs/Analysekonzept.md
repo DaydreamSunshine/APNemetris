@@ -260,3 +260,23 @@ Alarme werden **beim Import** erzeugt und persistiert; die UI zeigt sie als **Al
 **Rest-Offenes:**
 - **Alarm-Tabelle Spalten**: Vorschlag = Titel, Schweregrad, Status, erkannt_am, Kontext, Kennzahl, aktueller Wert, Referenzwert, Fallzahl, Begründung (= `alarme`-Schema/Design-Guideline §12) – passt das?
 - **Wellen 2/3**: sobald vorhanden, werden Regeln/Referenz automatisch neu über alle Daten berechnet – keine Konfiguration nötig.
+
+---
+
+## 14. Umsetzungsstand (2026-11-27)
+
+Das Konzept ist in Backend und Frontend umgesetzt. Abweichungen und Präzisierungen gegenüber §§ 4–7:
+
+| Thema | Umsetzung |
+|---|---|
+| Schichten | `api/` (nur Parameter) → `services/analyse_service.py`, `services/alarm_service.py` → `services/analyse/` (reine Funktionen: `merkmale`, `klassifikation`, `kennzahlen`, `referenz`, `auffaelligkeiten`, `korrelationen`, `statistik`, `regelwerk`) → `repositories/analyse_repository.py`, `alarm_repository.py` |
+| Cache (§7) | Stufe 1+2 werden je Datenstand einmal berechnet und im Speicher gehalten (Schlüssel: Datenbank, Datenstand-Version, Regelwerk-Version); Stufe 3+4 je Anfrage neu. Statt SQL-Push-down je Anfrage wird im Speicher gefiltert (~44 k Erstversuche). |
+| Vergleichsbasis | Parameter `basis`: `gesamt` (Standard laut §13), `rest` (Komplement), `vorher` (alle Daten vor dem Fenster, rollierend), `historisch` (August). |
+| Überlauf 99,99 | Nur Überlaufcode, wenn der Wert über dem Maximum der Stelle liegt (an Stellen mit Band um 100 Nm ist 99,99 ein Messwert). |
+| Klassen | Ergänzt um `NOK_DREHMOMENT_OBEN`, `NOK_OHNE_MESSGRUND`, `DOPPELSEQUENZ` (M7), damit jede Zeile genau eine Klasse erhält. |
+| Signifikanz | p < 0,05 → Warnung, p < 0,001 → Kritisch; für Varianten und Werkstückträger Bonferroni-korrigiert (viele kleine Gruppen); Verbesserungen dort ohne Alarm. Mindestfallzahl 100 und ≥ 5 erwartete Ereignisse, sonst `Unbekannt`. |
+| Regeln | R-SIGNIFIKANZ ist Prüfverfahren innerhalb von R-REFERENZ/R-HOTSPOT/R-UEBERLAUF. R-SCHWELLE = Grenzwertverletzung ohne NOK (M5, Warnung). Neu: **R-DRIFT** (Median-Verschiebung Winkel/Drehmoment, Mann-Whitney, relevant ab 5 % der Toleranzbreite) und **R-KONFIG** (Konfigurations-/Grenzwertwechsel). R-TREND nutzt den Cochran-Armitage-Test über Kalenderwochen. |
+| Prozessgruppen | Prozessgruppe = logische Station; die Tabelle `prozessgruppen` wird beim Auswerten der Alarme daraus synchronisiert. |
+| Alarme (Schreibpfad) | Fenster = je Datenwelle (`ingestion_batch`), Basis = alle Daten davor. Gleichgerichtete Treffer mehrerer Stellen einer Station werden zu einem Prozessgruppen-Alarm gebündelt; NOK und Nacharbeit gleicher Richtung zu einem Alarm. Deduplizierung über Fingerabdruck; Status und Erkennungszeitpunkt bleiben bei erneuter Auswertung erhalten. Migration `cbe75896cf67` ergänzt die Spalten. |
+| API | Alle Endpunkte unter `/api`, dokumentiert per OpenAPI (`/docs`). Zusätzlich: `GET /auswahlwerte`, `POST /alarme/auswerten`, `PATCH /alarme/{id}` (Status). |
+| Frontend | Seiten: Qualitätsübersicht, Schraubstellen, Prozessgruppen, Zeitverlauf, Varianten, Werkstückträger, Auffälligkeiten, Korrelationen, Alarme + Detail, Datenstand, Regelwerk. Gemeinsamer Analysefilter; Diagramme als eigenes SVG ohne zusätzliche Abhängigkeit. |

@@ -46,6 +46,21 @@ Dateien nach `backend/data/eingang/` legen und auf der Seite **Datenstand** „E
 wählen. Jede Datei wird über ihre Prüfsumme genau einmal übernommen und dabei validiert,
 inkrementell übernommen und duplikatfrei verarbeitet (`backend/app/services/importlauf_service.py`).
 
+## Analyse und Alarme
+
+Die Auswertung folgt [`docs/Analysekonzept.md`](docs/Analysekonzept.md): deterministisch,
+request-getrieben, mit versioniertem Regelwerk (Seite **Regelwerk** bzw. `GET /api/regelwerk`).
+Alarme entstehen nach jedem neuen Import automatisch (je Datenwelle gegen alle Daten davor);
+manuell über **Alarme → Alarme neu auswerten** oder `POST /api/alarme/auswerten`.
+Die API ist unter http://localhost:8000/docs dokumentiert.
+
+Import per Kommandozeile (wertet anschließend die Alarme aus):
+
+```bash
+cd backend
+python -m app.kommandos.schraubdaten_importieren ../docs/Hackathon_Wave_1_Schraubstellen.csv
+```
+
 ## Nach einer API-Änderung
 
 ```bash
