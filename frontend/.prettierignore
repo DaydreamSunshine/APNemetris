@@ -1,0 +1,6 @@
+# Generierte Dateien und Paket-Locks nicht formatieren
+package-lock.json
+/.svelte-kit
+/build
+/static
+src/lib/api/schema.d.ts

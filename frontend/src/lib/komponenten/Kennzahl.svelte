@@ -1,4 +1,7 @@
 <script lang="ts">
+	import StatusPill from '#lib/komponenten/StatusPill.svelte';
+	import type { Statusstufe } from '#lib/status.ts';
+
 	/**
 	 * Kennzahl mit Kontext. Zeitraum und Fallzahl sind Pflicht: eine Zahl ohne
 	 * Bezugsrahmen ist nach der Design-Guideline keine belastbare Aussage.
@@ -13,13 +16,18 @@
 		fallzahl: string;
 		/** Vergleichswert mit Herkunft, z. B. "Referenz August: 97,87 %". */
 		referenz?: string;
+		/** Bewertung des Vergleichs mit der Referenz, immer mit Text. */
+		status?: { stufe: Statusstufe; text: string };
 	}
 
-	let { bezeichnung, wert, einheit, zeitraum, fallzahl, referenz }: Props = $props();
+	let { bezeichnung, wert, einheit, zeitraum, fallzahl, referenz, status }: Props = $props();
 </script>
 
 <div class="kennzahl">
-	<div class="bezeichnung">{bezeichnung}</div>
+	<div class="kopf">
+		<span class="bezeichnung">{bezeichnung}</span>
+		{#if status}<StatusPill stufe={status.stufe} text={status.text} />{/if}
+	</div>
 	<div class="wert">
 		{wert}{#if einheit}<span class="einheit">{einheit}</span>{/if}
 	</div>
@@ -37,6 +45,14 @@
 		border: 1px solid var(--farbe-rahmen);
 		border-radius: var(--radius-panel);
 		background: var(--farbe-flaeche);
+	}
+
+	.kopf {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--abstand-2);
+		min-height: 24px;
 	}
 
 	.bezeichnung {

@@ -34,6 +34,7 @@
 			Schraubprozessdaten
 		</a>
 		<div class="app-bar-rechts">
+			<a class="nebenlink" href={resolve('/regelwerk')}>Regelwerk</a>
 			<a class="nebenlink" href={resolve('/bausteine')}>Bausteine</a>
 			{#if backend === 'erreichbar'}
 				<StatusPill stufe="normal" text="Backend verbunden" />

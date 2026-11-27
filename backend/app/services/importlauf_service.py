@@ -3,7 +3,8 @@
 Der Service bindet den API-Pfad an den vollständigen Import: jede Datei wird über
 `SchraubdatenImportService.datei_importieren` validiert, inkrementell übernommen und
 duplikatfrei verarbeitet. Eine Datei mit bereits bekannter Prüfsumme wird nicht erneut
-verarbeitet, sondern gezählt.
+verarbeitet, sondern gezählt. Wurde mindestens eine Datei neu übernommen, wertet der
+Service anschließend den Regelkatalog aus und persistiert die Alarme.
 """
 
 from collections.abc import Sequence
@@ -14,6 +15,8 @@ from sqlalchemy.orm import Session
 
 from app.models.importlauf import Importlauf
 from app.repositories.importlauf_repository import ImportlaufRepository
+from app.schemas.alarm import AlarmauswertungErgebnis
+from app.services.alarm_service import AlarmService
 from app.services.schraubdaten_import_service import SchraubdatenImportService
 
 # Lieferungen kommen als CSV mit einer Kopfzeile.
@@ -24,6 +27,7 @@ DATEIMUSTER = "*.csv"
 class EingangDurchlauf:
     neu: list[Importlauf]
     anzahl_bereits_bekannt: int
+    alarme: AlarmauswertungErgebnis | None = None
 
 
 class ImportlaufService:
@@ -31,6 +35,7 @@ class ImportlaufService:
         self._repository = ImportlaufRepository(session)
         self._eingang_verzeichnis = eingang_verzeichnis
         self._import = SchraubdatenImportService(session)
+        self._alarme = AlarmService(session)
 
     def auflisten(self) -> Sequence[Importlauf]:
         return self._repository.alle()
@@ -52,4 +57,7 @@ class ImportlaufService:
             else:
                 neu.append(ergebnis.importlauf)
 
-        return EingangDurchlauf(neu=neu, anzahl_bereits_bekannt=anzahl_bereits_bekannt)
+        alarme = self._alarme.auswerten() if neu else None
+        return EingangDurchlauf(
+            neu=neu, anzahl_bereits_bekannt=anzahl_bereits_bekannt, alarme=alarme
+        )

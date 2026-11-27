@@ -3,7 +3,8 @@
 Aufruf aus `backend/`:
     python -m app.kommandos.schraubdaten_importieren ../docs/Hackathon_Schraubstellen.csv
 
-Die Datenbank muss vorher migriert sein (`alembic upgrade head`).
+Die Datenbank muss vorher migriert sein (`alembic upgrade head`). Nach einem neuen
+Import werden die Alarme ausgewertet (Regelkatalog, gebündelt und dedupliziert).
 """
 
 import argparse
@@ -12,6 +13,7 @@ from pathlib import Path
 
 from app.datenbank import SessionFabrik
 from app.models.importlauf import ImportStatus
+from app.services.alarm_service import AlarmService
 from app.services.schraubdaten_import_service import (
     DatenbankNichtMigriert,
     SchraubdatenImportService,
@@ -37,6 +39,7 @@ def main(argumente: list[str] | None = None) -> int:
         except DatenbankNichtMigriert as fehler:
             print(fehler, file=sys.stderr)
             return 3
+        alarme = None if ergebnis.bereits_importiert else AlarmService(session).auswerten()
 
     lauf = ergebnis.importlauf
     if ergebnis.bereits_importiert:
@@ -60,6 +63,11 @@ def main(argumente: list[str] | None = None) -> int:
     if len(ergebnis.meldungen) > MAX_ANGEZEIGTE_MELDUNGEN:
         rest = len(ergebnis.meldungen) - MAX_ANGEZEIGTE_MELDUNGEN
         print(f"    … {rest} weitere, siehe Tabelle import_fehler")
+    if alarme is not None:
+        print(
+            f"  Alarme (Regelwerk {alarme.regelwerk_version}): {alarme.neu} neu, "
+            f"{alarme.aktualisiert} aktualisiert, {alarme.unveraendert} unverändert"
+        )
     return 1 if lauf.status == ImportStatus.FEHLERHAFT.value else 0
 
 
