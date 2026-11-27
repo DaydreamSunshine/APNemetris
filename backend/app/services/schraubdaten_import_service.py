@@ -9,7 +9,8 @@ typisiert als Schraubvorgang übernommen; Widersprüche werden nicht korrigiert.
 
 Idempotenz: Schlüssel eines Schraubvorgangs ist `schraubfall_schluessel + status`.
 Existiert er bereits, wird die Zeile als Duplikat gezählt und verweist auf den
-vorhandenen Vorgang. Eine Datei mit identischem Inhalt wird nicht erneut verarbeitet.
+vorhandenen Vorgang. Eine Datei mit identischem Inhalt wird nicht erneut verarbeitet;
+eine nur registrierte Datei (Status `registriert`) wird dabei übernommen und gefüllt.
 """
 
 from __future__ import annotations
@@ -76,17 +77,24 @@ class SchraubdatenImportService:
 
         pruefsumme = hashlib.sha256(inhalt).hexdigest()
         bekannt = self._repository.importlauf_zur_pruefsumme(pruefsumme)
-        if bekannt is not None:
+        if bekannt is not None and bekannt.status != ImportStatus.REGISTRIERT.value:
             return ImportErgebnis(importlauf=bekannt, bereits_importiert=True)
 
         datei = csv_einlesen(inhalt)
-        importlauf = Importlauf(
-            dateiname=dateiname,
-            pruefsumme=pruefsumme,
-            anzahl_zeilen=len(datei.zeilen),
-            status=ImportStatus.REGISTRIERT.value,
-        )
-        self._repository.hinzufuegen(importlauf)
+        if bekannt is not None:
+            # Platzhalter aus einem früheren Stand (Status registriert): derselbe Lauf
+            # wird jetzt mit den Zeilen gefüllt, statt einen neuen anzulegen.
+            importlauf = bekannt
+            importlauf.dateiname = dateiname
+            importlauf.anzahl_zeilen = len(datei.zeilen)
+        else:
+            importlauf = Importlauf(
+                dateiname=dateiname,
+                pruefsumme=pruefsumme,
+                anzahl_zeilen=len(datei.zeilen),
+                status=ImportStatus.REGISTRIERT.value,
+            )
+            self._repository.hinzufuegen(importlauf)
         self._repository.zwischenspeichern()
 
         meldungen: list[Meldung] = []

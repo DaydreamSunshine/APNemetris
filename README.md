@@ -43,8 +43,8 @@ Oben rechts in der Oberfläche steht, ob das Backend erreichbar ist.
 ## Neue Daten übernehmen
 
 Dateien nach `backend/data/eingang/` legen und auf der Seite **Datenstand** „Eingang verarbeiten“
-wählen. Jede Datei wird über ihre Prüfsumme genau einmal übernommen. Das Gerüst registriert die
-Datei nur; das Einlesen der Zeilen wird in `backend/app/services/importlauf_service.py` ergänzt.
+wählen. Jede Datei wird über ihre Prüfsumme genau einmal übernommen und dabei validiert,
+inkrementell übernommen und duplikatfrei verarbeitet (`backend/app/services/importlauf_service.py`).
 
 ## Nach einer API-Änderung
 
