@@ -2,11 +2,12 @@
 
 Web-App zum Qualitäts- und Prozessmonitoring von Drehmomentverschraubungen (Vorderachsmontage): Import, Kennzahlen, Zeitreihen- und Gruppenanalyse, Alarme.
 
-## Referenzdokumente (bei Bedarf lesen)
-- `04_Finale_Hackathon_Aufgabe.md` – Pflichtumfang
-- `07_Datenbeschreibung.md` – Schema und fachliche Definitionen
-- `DESIGN_GUIDELINE_Studenten_V1_1.md` – verbindliche Gestaltungsvorgaben
-- `Hackathon_Schraubstellen.csv` – historische Referenzdaten (August)
+## Referenzdokumente (im Ordner `docs/`, bei Bedarf lesen)
+- `docs/04_Finale_Hackathon_Aufgabe.md` – Pflichtumfang
+- `docs/07_Datenbeschreibung.md` – Schema und fachliche Definitionen
+- `docs/DESIGN_GUIDELINE_Studenten_V1_1.md` – verbindliche Gestaltungsvorgaben
+- `docs/Hackathon_Schraubstellen.csv` – historische Referenzdaten (August)
+- `docs/First_Analysis.md` – erste Datenanalyse: Normen, Kennzahlen, Auffälligkeiten, offene Rückfragen
 
 ## Stack
 - Backend: Python, FastAPI, Pydantic v2, SQLAlchemy 2, Alembic
@@ -19,6 +20,7 @@ Web-App zum Qualitäts- und Prozessmonitoring von Drehmomentverschraubungen (Vor
 ## Struktur
 - `backend/` – Python-Backend
 - `frontend/` – SvelteKit-App
+- `docs/` – Referenzdokumente, historische CSV, Design-Guideline, Analysen
 - `database.db` – SQLite-Datei im Root
 
 ## Architektur
@@ -71,7 +73,7 @@ Web-App zum Qualitäts- und Prozessmonitoring von Drehmomentverschraubungen (Vor
 - Bezeichner deutsch, Umlaute ersetzt, `camelCase`; Felder aus der API so verwenden, wie sie generiert sind.
 - Rendering-Modus (SPA oder SSR): _offen_
 
-## Design (Kurzfassung, Details in `DESIGN_GUIDELINE_Studenten_V1_1.md`)
+## Design (Kurzfassung, Details in `docs/DESIGN_GUIDELINE_Studenten_V1_1.md`)
 - Farben: Akzent `#F6A900`, Text `#21282E`, Dunkelgrau `#42505C`, Mittelgrau `#6A7884`, Border `#D6DCE2`, Hintergrund `#E9E9EA`, Fläche `#FFFFFF`, sekundäre Fläche `#F3F6FA`.
 - Status: Info `#0063B0` (Text weiß), Warnung `#FFCE0A` (Text `#21282E`), Normal `#6DAA2D` (Text `#21282E`), Kritisch `#DF0029` (Text weiß), Sonderkategorie `#662482` (Text weiß).
 - Orange ist Akzent, nicht Warnung; nie weißer Text auf Orange. Rot nur für Fehler/Kritisch. Status nie nur über Farbe, immer mit Text oder Symbol.
