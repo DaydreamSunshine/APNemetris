@@ -95,15 +95,17 @@
 				<button class="knopf" onclick={() => (ausgewaehlt = null)}>Schließen</button>
 			</span>
 		</div>
-		<p class="hilfetext">{z.status_begruendung}</p>
-		{#if dimension === 'schraubstelle'}
-			<h4>Prozesswerte und Grenzwerte</h4>
-			<Prozesswerte drehmoment={z.drehmoment} winkel={z.winkel} grenzwerte={z.grenzwerte} />
-		{/if}
-		<h4>Fehler</h4>
-		<Modustabelle modi={z.modi} />
-		<h4>Erstversuche (Drilldown)</h4>
-		<Schraubfalltabelle filter={drilldown(z)} />
+		<div class="detailinhalt">
+			<p class="hilfetext">{z.status_begruendung}</p>
+			{#if dimension === 'schraubstelle'}
+				<h4>Prozesswerte und Grenzwerte</h4>
+				<Prozesswerte drehmoment={z.drehmoment} winkel={z.winkel} grenzwerte={z.grenzwerte} />
+			{/if}
+			<h4>Fehler</h4>
+			<Modustabelle modi={z.modi} />
+			<h4>Erstversuche (Drilldown)</h4>
+			<Schraubfalltabelle filter={drilldown(z)} />
+		</div>
 	</div>
 {/snippet}
 
@@ -115,8 +117,13 @@
 	}
 
 	.detail {
+		display: block;
+	}
+
+	.detailinhalt {
 		display: grid;
 		gap: var(--abstand-3);
+		padding-top: var(--abstand-3);
 	}
 
 	.detailkopf {

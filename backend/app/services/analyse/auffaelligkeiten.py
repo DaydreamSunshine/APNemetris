@@ -137,13 +137,26 @@ def _zeitraum_text(zeilen: Sequence[Analysezeile]) -> str:
     return f"{t.datum(von)}–{t.datum(bis)}"
 
 
+def _kontext_phrase(dimension: Dimension, kennung: str) -> str:
+    """Präpositionalphrase zum Kontext für vollständige Sätze."""
+    if dimension is Dimension.GESAMT:
+        return "im Gesamtbestand"
+    if dimension is Dimension.SCHRAUBSTELLE:
+        return f"an der Schraubstelle {kennung}"
+    if dimension is Dimension.PROZESSGRUPPE:
+        return f"in der Prozessgruppe Station {kennung}"
+    if dimension is Dimension.PRODUKTVARIANTE:
+        return f"bei der Variante {kennung}"
+    return f"beim Werkstückträger {kennung}"
+
+
 def _vergleichstext(bezeichnung: str, v: Anteilsvergleich, fenstertext: str, basistext: str) -> str:
     return (
         f"Die {bezeichnung} liegt {fenstertext} bei {t.prozent(v.wert)} "
         f"({t.ganzzahl(v.zaehler)} von {t.ganzzahl(v.fallzahl)} Erstversuchen). "
         f"Zum Vergleich – {basistext}: {t.prozent(v.referenzwert)} "
         f"({t.ganzzahl(v.referenz_zaehler)} von {t.ganzzahl(v.referenz_fallzahl)}). "
-        f"Das ist eine Differenz von {t.prozentpunkte(v.differenz)}."
+        f"Die Differenz beträgt {t.prozentpunkte(v.differenz)}."
     )
 
 
@@ -335,7 +348,7 @@ def _gruppe_gegen_rest(
             beobachtung = _vergleichstext(
                 bezeichnung,
                 v,
-                f"{kontext_bezeichnung(dimension, kennung)} im Fenster {fenster.bezeichnung}",
+                f"{_kontext_phrase(dimension, kennung)} im Fenster {fenster.bezeichnung}",
                 "alle übrigen Gruppen desselben Fensters",
             )
             treffer.append(
@@ -420,11 +433,11 @@ def regel_schwelle(fenster: Analysefenster) -> list[Treffer]:
                 beginn=von,
                 ende=bis,
                 beobachtung=(
-                    f"{t.ganzzahl(len(faelle))} von {t.ganzzahl(len(zeilen))} Erstversuchen im "
-                    f"Fenster {fenster.bezeichnung} mit Winkel außerhalb der gelieferten Grenzen "
-                    f"({grenztext}) bei SPS-Status I (OK); Abstand zur Grenze Median "
-                    f"{t.zahl(statistik.quantil(abstaende, 0.5))}°, maximal "
-                    f"{t.zahl(abstaende[-1])}°. Zeitraum {t.datum(von)}–{t.datum(bis)}."
+                    f"Im Fenster {fenster.bezeichnung} hatten {t.ganzzahl(len(faelle))} von "
+                    f"{t.ganzzahl(len(zeilen))} Erstversuchen einen Winkel außerhalb der "
+                    f"gelieferten Grenzen ({grenztext}) bei SPS-Status I (OK). "
+                    f"Abstand zur Grenze: Median {t.zahl(statistik.quantil(abstaende, 0.5))}°, "
+                    f"maximal {t.zahl(abstaende[-1])}°. Zeitraum {t.datum(von)}–{t.datum(bis)}."
                 ),
                 interpretation=(
                     "Die Anlage bewertet diese Verschraubungen als OK, obwohl der Winkel die "
@@ -610,10 +623,10 @@ def regel_cluster(fenster: Analysefenster) -> list[Treffer]:
             beginn=von,
             ende=bis,
             beobachtung=(
-                f"Im Fenster {fenster.bezeichnung} haben "
+                f"Im Fenster {fenster.bezeichnung} wiesen "
                 f"{t.ganzzahl(analyse.beobachtet_ab_schwelle)} von "
-                f"{t.ganzzahl(analyse.produkte)} Produkten ≥ {schwelle} NOK; bei "
-                f"unabhängigen Fehlern (Stellen-Raten des Fensters) wären "
+                f"{t.ganzzahl(analyse.produkte)} Produkten mindestens {schwelle} NOK auf. "
+                f"Bei unabhängigen Fehlern (Stellen-Raten des Fensters) wären "
                 f"{t.zahl(analyse.erwartet_ab_schwelle, 1)} zu erwarten, also etwa das "
                 f"{t.zahl(faktor, 1)}-Fache. "
                 f"Auffälligste Produkte: {produkte or '–'}."
@@ -696,11 +709,11 @@ def regel_drift(fenster: Analysefenster) -> list[Treffer]:
                     beginn=von,
                     ende=bis,
                     beobachtung=(
-                        f"Median {name} im Fenster {fenster.bezeichnung}: "
+                        f"Der Median des {name}s liegt im Fenster {fenster.bezeichnung} bei "
                         f"{t.zahl(median_f)} {einheit} (n = {t.ganzzahl(len(werte_f))}) gegenüber "
                         f"{t.zahl(median_b)} {einheit} in der Vergleichsbasis "
-                        f"({fenster.basis_beschreibung}, n = {t.ganzzahl(len(werte_b))}); "
-                        f"Verschiebung {t.zahl(differenz)} {einheit} = "
+                        f"({fenster.basis_beschreibung}, n = {t.ganzzahl(len(werte_b))}). "
+                        f"Die Verschiebung beträgt {t.zahl(differenz)} {einheit}, das sind "
                         f"{t.prozent(abs(differenz) / breite, 1)} der Toleranzbreite ({grenzen}). "
                         "Überlaufcodes ausgeschlossen."
                     ),
