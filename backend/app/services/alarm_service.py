@@ -39,19 +39,17 @@ def analysefenster_bilden(zeilen: Sequence[Analysezeile]) -> list[Analysefenster
         je_batch.setdefault(z.roh.ingestion_batch, []).append(z)
 
     fenster: list[Analysefenster] = []
-    for i, batch in enumerate(reihenfolge):
+    for batch in reihenfolge:
         beginn = je_batch[batch][0].roh.produktionszeitpunkt
+        ende = je_batch[batch][-1].roh.produktionszeitpunkt
         basis = [z for z in zeilen if z.roh.produktionszeitpunkt < beginn]
-        vorher = ", ".join(reihenfolge[:i])
         fenster.append(
             Analysefenster(
                 id=batch,
-                bezeichnung=f"Datenwelle {batch}",
+                bezeichnung=f"{beginn:%d.%m.%Y}–{ende:%d.%m.%Y}",
                 zeilen=je_batch[batch],
                 basis=basis,
-                basis_beschreibung=(
-                    f"alle Daten vor Beginn der Welle: {vorher}" if vorher else "keine"
-                ),
+                basis_beschreibung=("alle Daten vor Beginn des Zeitraums" if basis else "keine"),
             )
         )
     return fenster

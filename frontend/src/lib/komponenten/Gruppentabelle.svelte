@@ -1,8 +1,14 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import type { Schemas } from '#lib/api/client.ts';
 	import { ganzzahl, prozent, prozentpunkte, zahl } from '#lib/format.ts';
 	import StatusPill from '#lib/komponenten/StatusPill.svelte';
-	import { schweregradStufe, type Schweregrad } from '#lib/status.ts';
+	import {
+		gruppenstatusSymbol,
+		gruppenstatusText,
+		schweregradStufe,
+		type Schweregrad
+	} from '#lib/status.ts';
 
 	type Zeile = Schemas['Gruppenzeile'];
 
@@ -11,9 +17,10 @@
 		kennungTitel: string;
 		ausgewaehlt?: string | null;
 		onauswahl?: (kennung: string) => void;
+		detail?: Snippet<[Zeile]>;
 	}
 
-	let { gruppen, kennungTitel, ausgewaehlt = null, onauswahl }: Props = $props();
+	let { gruppen, kennungTitel, ausgewaehlt = null, onauswahl, detail }: Props = $props();
 
 	type Spalte =
 		| 'kennung'
@@ -27,6 +34,7 @@
 		| 'status';
 	let sortierung = $state<Spalte>('kennung');
 	let absteigend = $state(false);
+	let zeilenElemente = $state<Record<string, HTMLTableRowElement>>({});
 
 	const rang: Record<Schweregrad, number> = {
 		Kritisch: 4,
@@ -85,6 +93,17 @@
 		if (sortierung !== s) return 'none';
 		return absteigend ? 'descending' : 'ascending';
 	}
+
+	/** Öffnet die Detailzeile und holt die Zeile an den Kopf des sichtbaren Bereichs. */
+	function waehlen(z: Zeile): void {
+		const warAusgewaehlt = ausgewaehlt === z.kennung;
+		onauswahl?.(z.kennung);
+		if (!warAusgewaehlt) {
+			requestAnimationFrame(() =>
+				zeilenElemente[z.kennung]?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+			);
+		}
+	}
 </script>
 
 {#snippet kopf(s: Spalte, text: string, zahlspalte = true)}
@@ -111,20 +130,21 @@
 				<th class="zahl">NOK übrige</th>
 				{@render kopf('rest', 'z ggü. übrigen')}
 				{@render kopf('ueberlauf', 'Überlauf')}
-				<th class="zahl" title="Winkelgrenze verletzt ohne NOK (M5)">Warn. M5</th>
+				<th class="zahl" title="Winkelgrenze verletzt ohne NOK (A-05)">Warn. A-05</th>
 				{@render kopf('status', 'Status', false)}
 			</tr>
 		</thead>
 		<tbody>
 			{#each sortiert as z (z.kennung)}
 				<tr
+					bind:this={zeilenElemente[z.kennung]}
 					class:ausgewaehlt={ausgewaehlt === z.kennung}
 					class:waehlbar={onauswahl !== undefined}
-					onclick={() => onauswahl?.(z.kennung)}
+					onclick={() => waehlen(z)}
 				>
 					<td>
 						{#if onauswahl}
-							<button class="zeilenknopf" onclick={() => onauswahl?.(z.kennung)}>
+							<button class="zeilenknopf" onclick={() => waehlen(z)}>
 								{z.kennung}
 							</button>
 						{:else}
@@ -143,21 +163,31 @@
 					<td class="zahl">{prozent(z.ueberlaufquote.wert)}</td>
 					<td class="zahl">{ganzzahl(z.anzahl_warnungen)}</td>
 					<td title={z.status_begruendung}>
-						<StatusPill stufe={schweregradStufe[z.status]} text={z.status} />
+						<StatusPill
+							stufe={schweregradStufe[z.status]}
+							symbol={gruppenstatusSymbol[z.status]}
+							text={gruppenstatusText[z.status]}
+						/>
 					</td>
 				</tr>
+				{#if detail && ausgewaehlt === z.kennung}
+					<tr class="detailzeile">
+						<td colspan="13">{@render detail(z)}</td>
+					</tr>
+				{/if}
 			{/each}
 		</tbody>
 	</table>
 </div>
 <p class="hilfetext fuss">
 	Status = auffälligster Vergleich (gegen Vergleichsbasis bzw. gegen die übrigen Gruppen),
-	Begründung per Tooltip. Kleine Fallzahlen → Unbekannt.
+	Begründung per Tooltip. Kleine Fallzahlen → unsicher.
 </p>
 
 <style>
 	.scroll {
-		overflow-x: auto;
+		overflow: auto;
+		max-height: 72vh;
 	}
 
 	.bezeichnung {
@@ -193,6 +223,16 @@
 
 	tr.ausgewaehlt td:first-child {
 		box-shadow: inset 3px 0 0 var(--farbe-akzent);
+	}
+
+	tr.ausgewaehlt .zeilenknopf {
+		text-decoration-color: var(--farbe-akzent);
+		text-decoration-thickness: 2px;
+	}
+
+	tr.detailzeile td {
+		padding: var(--abstand-3) var(--abstand-4);
+		background: var(--farbe-flaeche-sekundaer);
 	}
 
 	.fuss {

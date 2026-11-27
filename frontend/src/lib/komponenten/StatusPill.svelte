@@ -23,13 +23,15 @@
 	interface Props {
 		stufe: Statusstufe;
 		text?: string;
+		/** Überschreibt das Standard-Symbol (immer genau ein Zeichen). */
+		symbol?: string;
 	}
 
-	let { stufe, text }: Props = $props();
+	let { stufe, text, symbol }: Props = $props();
 </script>
 
 <span class="pille {stufe}">
-	<span class="symbol" aria-hidden="true">{symbole[stufe]}</span>
+	<span class="symbol" aria-hidden="true">{symbol ?? symbole[stufe]}</span>
 	{text ?? standardtexte[stufe]}
 </span>
 

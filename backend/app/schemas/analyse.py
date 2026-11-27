@@ -126,7 +126,7 @@ class Gruppenzeile(BaseModel):
     vergleich_rest: Gruppenvergleich
     status: Schweregrad
     status_begruendung: str
-    anzahl_warnungen: int = Field(description="Winkelgrenze ohne NOK (M5)")
+    anzahl_warnungen: int = Field(description="Winkelgrenze ohne NOK (A-05)")
     modi: list[Modusanteil]
     drehmoment: Verteilungswerte | None
     winkel: Verteilungswerte | None

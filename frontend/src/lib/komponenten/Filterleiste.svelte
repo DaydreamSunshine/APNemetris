@@ -27,7 +27,16 @@
 		werkstuecktraeger: 'Werkstückträger'
 	};
 
-	const basen: Basis[] = ['gesamt', 'rest', 'vorher', 'historisch'];
+	const basen: Basis[] = [
+		'gesamt',
+		'rest',
+		'vorher',
+		'historisch',
+		'beste_nok',
+		'schlechteste_nok',
+		'beste_fttq',
+		'schlechteste_fttq'
+	];
 
 	function werte(dimension: Dimensionsfilter): string[] {
 		const a = auswahl.daten;
@@ -40,25 +49,10 @@
 		}[dimension];
 	}
 
-	function welleWaehlen(wert: string): void {
-		analysefilter.batch = wert;
-		// Für eine Welle ist „alles davor" die naheliegende Referenz.
-		if (wert && analysefilter.basis === 'gesamt') analysefilter.basis = 'vorher';
-	}
-
 	onMount(() => auswahlLaden());
 </script>
 
 <section class="filterleiste" aria-label="Analysekontext">
-	<label>
-		<span>Datenwelle</span>
-		<select value={analysefilter.batch} onchange={(e) => welleWaehlen(e.currentTarget.value)}>
-			<option value="">Alle Wellen</option>
-			{#each auswahl.daten?.batches ?? [] as batch (batch)}
-				<option value={batch}>{batch}</option>
-			{/each}
-		</select>
-	</label>
 	<label>
 		<span>Von</span>
 		<input

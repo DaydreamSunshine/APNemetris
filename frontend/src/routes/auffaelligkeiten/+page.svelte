@@ -51,7 +51,7 @@
 		fehler={abfrage.fehler}
 		leer={!d || d.auffaelligkeiten.length === 0}
 		leerTitel="Keine Auffälligkeiten im gewählten Kontext"
-		leerText="Für Veränderungen eine Datenwelle mit Vergleichsbasis „Alles davor“ wählen."
+		leerText="Für Veränderungen einen Zeitraum und eine Vergleichsbasis wählen."
 		erneut={abfrage.erneut}
 	>
 		{#if d}
@@ -92,7 +92,7 @@
 			</ul>
 			<p class="hilfetext">
 				Gleichgerichtete Treffer an mehreren Stellen einer Station sind gebündelt. Persistente
-				Alarme entstehen beim Import je Datenwelle (siehe Alarme).
+				Alarme entstehen beim Import neuer Daten (siehe Alarme).
 			</p>
 		{/if}
 	</Zustand>

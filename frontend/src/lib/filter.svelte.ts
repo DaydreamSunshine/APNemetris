@@ -8,7 +8,6 @@ import type { Schemas } from '#lib/api/client.ts';
 export type Basis = Schemas['Basis'];
 
 interface Analysefilter {
-	batch: string;
 	von: string;
 	bis: string;
 	basis: Basis;
@@ -19,7 +18,6 @@ interface Analysefilter {
 }
 
 const standard: Analysefilter = {
-	batch: '',
 	von: '',
 	bis: '',
 	basis: 'gesamt',
@@ -35,7 +33,11 @@ export const basisText: Record<Basis, string> = {
 	gesamt: 'Gesamtbestand',
 	rest: 'Rest (außerhalb Fenster)',
 	vorher: 'Alles davor (rollierend)',
-	historisch: 'Historisch (August)'
+	historisch: 'Historisch (August)',
+	beste_nok: 'Beste Woche (NOK-Rate)',
+	schlechteste_nok: 'Schlechteste Woche (NOK-Rate)',
+	beste_fttq: 'Beste Woche (FTTQ)',
+	schlechteste_fttq: 'Schlechteste Woche (FTTQ)'
 };
 
 export function filterZuruecksetzen(): void {
@@ -50,7 +52,6 @@ export function istAktiv(): boolean {
 
 /** Query-Parameter für das Backend; leere Werte werden weggelassen. */
 export function filterQuery(ohneBasis = false): {
-	batch?: string;
 	von?: string;
 	bis?: string;
 	basis?: Basis;
@@ -61,7 +62,6 @@ export function filterQuery(ohneBasis = false): {
 } {
 	const f = analysefilter;
 	return {
-		batch: f.batch || undefined,
 		von: f.von || undefined,
 		bis: f.bis || undefined,
 		basis: ohneBasis ? undefined : f.basis,

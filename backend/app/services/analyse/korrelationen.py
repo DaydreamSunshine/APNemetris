@@ -75,12 +75,6 @@ def k1_drehmoment_winkel(zeilen: Sequence[Analysezeile]) -> Korrelationsergebnis
         "Überlaufcodes sind ausgeschlossen.",
         "Nie über Schraubstellen mitteln: Die Stellen haben unterschiedliche Grenzwerte.",
     ]
-    if global_r is not None and median is not None and (global_r > 0) != (median > 0):
-        hinweise.append(
-            "Simpson-Paradox: Die globale Korrelation hat ein anderes Vorzeichen als die "
-            "Korrelation innerhalb der Stellen; sie entsteht durch die Unterschiede zwischen "
-            "den Stellen."
-        )
     return Korrelationsergebnis(
         katalog_id="K1",
         koeffizient=_r(median),

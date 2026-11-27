@@ -100,6 +100,10 @@ class Basis(StrEnum):
     REST = "rest"  # Komplement des Fensters
     VORHER = "vorher"  # alle Daten vor Beginn des Fensters (rollierende Referenz)
     HISTORISCH = "historisch"  # historische Lieferung (August)
+    BESTE_NOK = "beste_nok"  # Woche mit niedrigster NOK-Rate im gesamten Bestand
+    SCHLECHTESTE_NOK = "schlechteste_nok"  # Woche mit höchster NOK-Rate im gesamten Bestand
+    BESTE_FTTQ = "beste_fttq"  # Woche mit höchstem FTTQ im gesamten Bestand
+    SCHLECHTESTE_FTTQ = "schlechteste_fttq"  # Woche mit niedrigstem FTTQ im gesamten Bestand
 
 
 BASIS_BESCHREIBUNG: dict[Basis, str] = {
@@ -107,7 +111,18 @@ BASIS_BESCHREIBUNG: dict[Basis, str] = {
     Basis.REST: "alle Daten außerhalb des Fensters",
     Basis.VORHER: "alle Daten vor Beginn des Fensters",
     Basis.HISTORISCH: "historische Referenzlieferung",
+    Basis.BESTE_NOK: "beste Woche (niedrigste NOK-Rate im gesamten Datenbestand)",
+    Basis.SCHLECHTESTE_NOK: "schlechteste Woche (höchste NOK-Rate im gesamten Datenbestand)",
+    Basis.BESTE_FTTQ: "beste Woche (höchster FTTQ im gesamten Datenbestand)",
+    Basis.SCHLECHTESTE_FTTQ: "schlechteste Woche (niedrigster FTTQ im gesamten Datenbestand)",
 }
+
+_WOCHENBASEN = (
+    Basis.BESTE_NOK,
+    Basis.SCHLECHTESTE_NOK,
+    Basis.BESTE_FTTQ,
+    Basis.SCHLECHTESTE_FTTQ,
+)
 
 
 @dataclass(frozen=True)
@@ -166,6 +181,8 @@ def basis_waehlen(
     basis: Basis,
     fenster: Sequence[Analysezeile],
 ) -> list[Analysezeile]:
+    if basis in _WOCHENBASEN:
+        return _woche_waehlen(zeilen, f, basis)
     if basis is Basis.GESAMT:
         return [z for z in zeilen if f.passt_dimension(z)]
     if basis is Basis.REST:
@@ -182,6 +199,32 @@ def basis_waehlen(
         for z in zeilen
         if f.passt_dimension(z) and z.roh.ingestion_batch.startswith(HISTORISCH_PRAEFIX)
     ]
+
+
+def _woche_waehlen(
+    zeilen: Sequence[Analysezeile], f: Datenfilter, basis: Basis
+) -> list[Analysezeile]:
+    """Zeilen der besten bzw. schlechtesten Woche im gesamten Datenbestand.
+
+    Die Woche wird über den gesamten (nur nach Dimension gefilterten) Bestand bestimmt,
+    nicht über das gewählte Zeitfenster.
+    """
+    kandidaten = [z for z in zeilen if f.passt_dimension(z)]
+    if not kandidaten:
+        return []
+    merkmal = "ist_fttq" if basis in (Basis.BESTE_FTTQ, Basis.SCHLECHTESTE_FTTQ) else "ist_nok"
+    je_woche: dict[tuple[int, int], list[Analysezeile]] = {}
+    for z in kandidaten:
+        jahr, woche, _ = z.roh.produktionszeitpunkt.isocalendar()
+        je_woche.setdefault((jahr, woche), []).append(z)
+
+    def anteil(gruppe: list[Analysezeile]) -> float:
+        return sum(1 for z in gruppe if getattr(z.merkmale, merkmal)) / len(gruppe)
+
+    ranking = sorted(je_woche.items(), key=lambda e: (anteil(e[1]), e[0]))
+    hoechste = basis is Basis.SCHLECHTESTE_NOK or basis is Basis.BESTE_FTTQ
+    gewaehlt = ranking[-1] if hoechste else ranking[0]
+    return gewaehlt[1]
 
 
 def zeitraum(zeilen: Sequence[Analysezeile]) -> tuple[datetime | None, datetime | None]:

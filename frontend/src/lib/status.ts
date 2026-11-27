@@ -47,3 +47,20 @@ export const kontextTypText: Record<string, string> = {
 	produktvariante: 'Variante',
 	werkstuecktraeger: 'Werkstückträger'
 };
+
+/** Bewertung einer Gruppe im Vergleich – bewusst nicht als Alarm formuliert. */
+export const gruppenstatusText: Record<Schweregrad, string> = {
+	Normal: 'unauffällig',
+	Information: 'besser',
+	Warnung: 'auffällig',
+	Kritisch: 'stark auffällig',
+	Unbekannt: 'unsicher'
+};
+
+export const gruppenstatusSymbol: Record<Schweregrad, string> = {
+	Normal: '✓',
+	Information: '+',
+	Warnung: '!',
+	Kritisch: '✕',
+	Unbekannt: '?'
+};

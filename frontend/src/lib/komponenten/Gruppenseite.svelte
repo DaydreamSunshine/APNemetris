@@ -44,14 +44,13 @@
 		void abfrage.laden(() => apiGet(pfad, { query }));
 	});
 
-	const auswahl = $derived(abfrage.daten?.gruppen.find((g) => g.kennung === ausgewaehlt) ?? null);
-	const drilldown = $derived(
-		auswahl ? { ...filterQuery(true), [dimension]: auswahl.kennung } : null
-	);
-
 	function zeitverlaufOeffnen(kennung: string): void {
 		analysefilter.schraubstelle = kennung;
 		void goto(resolve('/zeitverlauf'));
+	}
+
+	function drilldown(z: Schemas['Gruppenzeile']) {
+		return { ...filterQuery(true), [dimension]: z.kennung };
 	}
 </script>
 
@@ -77,40 +76,36 @@
 				{kennungTitel}
 				{ausgewaehlt}
 				onauswahl={(k: string) => (ausgewaehlt = ausgewaehlt === k ? null : k)}
+				{detail}
 			/>
 		{/if}
 	</Zustand>
 </Panel>
 
-{#if auswahl}
-	<Panel titel="{kennungTitel} {auswahl.kennung} · {auswahl.bezeichnung}" hervorgehoben>
-		{#snippet aktionen()}
-			{#if dimension === 'schraubstelle'}
-				<button class="knopf" onclick={() => zeitverlaufOeffnen(auswahl.kennung)}>
-					Zeitverlauf öffnen
-				</button>
-			{/if}
-			<button class="knopf" onclick={() => (ausgewaehlt = null)}>Schließen</button>
-		{/snippet}
-		<div class="detail">
-			<p>{auswahl.status_begruendung}</p>
-			{#if dimension === 'schraubstelle'}
-				<h4>Prozesswerte und Grenzwerte</h4>
-				<Prozesswerte
-					drehmoment={auswahl.drehmoment}
-					winkel={auswahl.winkel}
-					grenzwerte={auswahl.grenzwerte}
-				/>
-			{/if}
-			<h4>Fehlermodi</h4>
-			<Modustabelle modi={auswahl.modi} />
-			<h4>Erstversuche (Drilldown)</h4>
-			{#if drilldown}
-				<Schraubfalltabelle filter={drilldown} />
-			{/if}
+{#snippet detail(z: Schemas['Gruppenzeile'])}
+	<div class="detail">
+		<div class="detailkopf">
+			<strong>{kennungTitel} {z.kennung} · {z.bezeichnung}</strong>
+			<span class="aktionen">
+				{#if dimension === 'schraubstelle'}
+					<button class="knopf" onclick={() => zeitverlaufOeffnen(z.kennung)}>
+						Zeitverlauf öffnen
+					</button>
+				{/if}
+				<button class="knopf" onclick={() => (ausgewaehlt = null)}>Schließen</button>
+			</span>
 		</div>
-	</Panel>
-{/if}
+		<p class="hilfetext">{z.status_begruendung}</p>
+		{#if dimension === 'schraubstelle'}
+			<h4>Prozesswerte und Grenzwerte</h4>
+			<Prozesswerte drehmoment={z.drehmoment} winkel={z.winkel} grenzwerte={z.grenzwerte} />
+		{/if}
+		<h4>Fehler</h4>
+		<Modustabelle modi={z.modi} />
+		<h4>Erstversuche (Drilldown)</h4>
+		<Schraubfalltabelle filter={drilldown(z)} />
+	</div>
+{/snippet}
 
 <style>
 	.kopf {
@@ -122,6 +117,26 @@
 	.detail {
 		display: grid;
 		gap: var(--abstand-3);
+	}
+
+	.detailkopf {
+		position: sticky;
+		top: 0;
+		z-index: 2;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--abstand-3);
+		flex-wrap: wrap;
+		padding: var(--abstand-2) var(--abstand-4);
+		margin: calc(-1 * var(--abstand-3)) calc(-1 * var(--abstand-4)) 0;
+		background: var(--farbe-flaeche-sekundaer);
+		border-bottom: 1px solid var(--farbe-rahmen);
+	}
+
+	.aktionen {
+		display: flex;
+		gap: var(--abstand-2);
 	}
 
 	h4 {

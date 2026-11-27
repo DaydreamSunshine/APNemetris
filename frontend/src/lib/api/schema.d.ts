@@ -621,7 +621,7 @@ export interface components {
          * @description Vergleichsbasis für den Referenzwert.
          * @enum {string}
          */
-        Basis: "gesamt" | "rest" | "vorher" | "historisch";
+        Basis: "gesamt" | "rest" | "vorher" | "historisch" | "beste_nok" | "schlechteste_nok" | "beste_fttq" | "schlechteste_fttq";
         /** Basisdefinition */
         Basisdefinition: {
             basis: components["schemas"]["Basis"];
@@ -776,7 +776,7 @@ export interface components {
             status_begruendung: string;
             /**
              * Anzahl Warnungen
-             * @description Winkelgrenze ohne NOK (M5)
+             * @description Winkelgrenze ohne NOK (A-05)
              */
             anzahl_warnungen: number;
             /** Modi */
@@ -1358,7 +1358,7 @@ export interface operations {
     kennzahlen_lesen: {
         parameters: {
             query?: {
-                /** @description Vergleichsbasis des Referenzwerts: gesamt (Standard), rest (Komplement des Fensters), vorher (alle Daten davor), historisch (August-Lieferung) */
+                /** @description Vergleichsbasis des Referenzwerts: gesamt (Standard), rest (Komplement des Fensters), vorher (alle Daten davor), historisch (August-Lieferung) sowie die jeweils beste oder schlechteste Woche des gesamten Bestands nach NOK-Rate oder FTTQ (beste_nok, schlechteste_nok, beste_fttq, schlechteste_fttq) */
                 basis?: components["schemas"]["Basis"];
                 /** @description Erster Produktionstag (einschließlich) */
                 von?: string | null;
@@ -1402,7 +1402,7 @@ export interface operations {
     verlauf_lesen: {
         parameters: {
             query?: {
-                /** @description Vergleichsbasis des Referenzwerts: gesamt (Standard), rest (Komplement des Fensters), vorher (alle Daten davor), historisch (August-Lieferung) */
+                /** @description Vergleichsbasis des Referenzwerts: gesamt (Standard), rest (Komplement des Fensters), vorher (alle Daten davor), historisch (August-Lieferung) sowie die jeweils beste oder schlechteste Woche des gesamten Bestands nach NOK-Rate oder FTTQ (beste_nok, schlechteste_nok, beste_fttq, schlechteste_fttq) */
                 basis?: components["schemas"]["Basis"];
                 intervall?: components["schemas"]["Intervall"];
                 /** @description Erster Produktionstag (einschließlich) */
@@ -1447,7 +1447,7 @@ export interface operations {
     schraubstellen_vergleichen: {
         parameters: {
             query?: {
-                /** @description Vergleichsbasis des Referenzwerts: gesamt (Standard), rest (Komplement des Fensters), vorher (alle Daten davor), historisch (August-Lieferung) */
+                /** @description Vergleichsbasis des Referenzwerts: gesamt (Standard), rest (Komplement des Fensters), vorher (alle Daten davor), historisch (August-Lieferung) sowie die jeweils beste oder schlechteste Woche des gesamten Bestands nach NOK-Rate oder FTTQ (beste_nok, schlechteste_nok, beste_fttq, schlechteste_fttq) */
                 basis?: components["schemas"]["Basis"];
                 /** @description Erster Produktionstag (einschließlich) */
                 von?: string | null;
@@ -1491,7 +1491,7 @@ export interface operations {
     prozessgruppen_vergleichen: {
         parameters: {
             query?: {
-                /** @description Vergleichsbasis des Referenzwerts: gesamt (Standard), rest (Komplement des Fensters), vorher (alle Daten davor), historisch (August-Lieferung) */
+                /** @description Vergleichsbasis des Referenzwerts: gesamt (Standard), rest (Komplement des Fensters), vorher (alle Daten davor), historisch (August-Lieferung) sowie die jeweils beste oder schlechteste Woche des gesamten Bestands nach NOK-Rate oder FTTQ (beste_nok, schlechteste_nok, beste_fttq, schlechteste_fttq) */
                 basis?: components["schemas"]["Basis"];
                 /** @description Erster Produktionstag (einschließlich) */
                 von?: string | null;
@@ -1535,7 +1535,7 @@ export interface operations {
     varianten_vergleichen: {
         parameters: {
             query?: {
-                /** @description Vergleichsbasis des Referenzwerts: gesamt (Standard), rest (Komplement des Fensters), vorher (alle Daten davor), historisch (August-Lieferung) */
+                /** @description Vergleichsbasis des Referenzwerts: gesamt (Standard), rest (Komplement des Fensters), vorher (alle Daten davor), historisch (August-Lieferung) sowie die jeweils beste oder schlechteste Woche des gesamten Bestands nach NOK-Rate oder FTTQ (beste_nok, schlechteste_nok, beste_fttq, schlechteste_fttq) */
                 basis?: components["schemas"]["Basis"];
                 /** @description Erster Produktionstag (einschließlich) */
                 von?: string | null;
@@ -1579,7 +1579,7 @@ export interface operations {
     werkstuecktraeger_vergleichen: {
         parameters: {
             query?: {
-                /** @description Vergleichsbasis des Referenzwerts: gesamt (Standard), rest (Komplement des Fensters), vorher (alle Daten davor), historisch (August-Lieferung) */
+                /** @description Vergleichsbasis des Referenzwerts: gesamt (Standard), rest (Komplement des Fensters), vorher (alle Daten davor), historisch (August-Lieferung) sowie die jeweils beste oder schlechteste Woche des gesamten Bestands nach NOK-Rate oder FTTQ (beste_nok, schlechteste_nok, beste_fttq, schlechteste_fttq) */
                 basis?: components["schemas"]["Basis"];
                 /** @description Erster Produktionstag (einschließlich) */
                 von?: string | null;
@@ -1623,7 +1623,7 @@ export interface operations {
     auffaelligkeiten_ermitteln: {
         parameters: {
             query?: {
-                /** @description Vergleichsbasis des Referenzwerts: gesamt (Standard), rest (Komplement des Fensters), vorher (alle Daten davor), historisch (August-Lieferung) */
+                /** @description Vergleichsbasis des Referenzwerts: gesamt (Standard), rest (Komplement des Fensters), vorher (alle Daten davor), historisch (August-Lieferung) sowie die jeweils beste oder schlechteste Woche des gesamten Bestands nach NOK-Rate oder FTTQ (beste_nok, schlechteste_nok, beste_fttq, schlechteste_fttq) */
                 basis?: components["schemas"]["Basis"];
                 schweregrad?: components["schemas"]["Schweregrad"] | null;
                 regel_id?: string | null;
@@ -1669,7 +1669,7 @@ export interface operations {
     auffaelligkeit_lesen: {
         parameters: {
             query?: {
-                /** @description Vergleichsbasis des Referenzwerts: gesamt (Standard), rest (Komplement des Fensters), vorher (alle Daten davor), historisch (August-Lieferung) */
+                /** @description Vergleichsbasis des Referenzwerts: gesamt (Standard), rest (Komplement des Fensters), vorher (alle Daten davor), historisch (August-Lieferung) sowie die jeweils beste oder schlechteste Woche des gesamten Bestands nach NOK-Rate oder FTTQ (beste_nok, schlechteste_nok, beste_fttq, schlechteste_fttq) */
                 basis?: components["schemas"]["Basis"];
                 /** @description Erster Produktionstag (einschließlich) */
                 von?: string | null;
