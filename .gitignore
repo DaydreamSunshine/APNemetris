@@ -26,8 +26,7 @@ pnpm-debug.log*
 !.env.example
 
 # Datenbanken (lokale Kopien)
-*.db
-*.db-journal
+*.db*
 *.sqlite3
 *.sqlite3-journal
 
@@ -42,3 +41,4 @@ Thumbs.db
 
 # KI-Dokumentation (lokal)
 ki-usage.md
+
